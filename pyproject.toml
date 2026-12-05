@@ -7,6 +7,7 @@ dependencies = [
     "pydantic>=2.7",
     "python-dotenv>=1.0",
     "openai>=1.50",
+    "qdrant-client>=1.20.0",
 ]
 
 [dependency-groups]
