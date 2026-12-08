@@ -57,6 +57,7 @@ class RunbookIndex:
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate runbook ids")
         self._runbooks = sorted(runbooks, key=lambda r: r.id)
+        self._searcher = None  # optional: (query, top_k) -> list[runbook id]; see use_search
 
     @classmethod
     def load(cls, directory: Path = DEFAULT_DIR) -> RunbookIndex:
@@ -69,7 +70,13 @@ class RunbookIndex:
     def get(self, runbook_id: str) -> Runbook | None:
         return next((r for r in self._runbooks if r.id == runbook_id), None)
 
+    def use_search(self, searcher) -> None:
+        """Route `search` (and so the search_runbooks tool) through a better retriever."""
+        self._searcher = searcher
+
     def search(self, query: str, top_k: int = 3) -> list[Runbook]:
+        if self._searcher is not None:
+            return [r for r in (self.get(i) for i in self._searcher(query, top_k)) if r]
         q = _tokens(query)
         scored = []
         for r in self._runbooks:

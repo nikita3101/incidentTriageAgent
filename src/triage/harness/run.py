@@ -51,6 +51,7 @@ def execute(
     timeout_s: float | None = 120.0,
     split: str = "dev",
     final: bool = False,
+    retrieval: str = "placeholder",
 ) -> dict:
     """Run, score and write the scorecard. Returns the scorecard dict."""
     results = run_architecture(arch, pairs, run_id, out_dir, runbooks, repeats, timeout_s)
@@ -67,6 +68,7 @@ def execute(
         "uses_tools": arch.uses_tools,
         "timeout_s": timeout_s,
         "git_commit": _git_commit(),
+        "retrieval": retrieval,
         "models": vars(SETTINGS.models),
         "created": datetime.now(UTC).isoformat(),
     }
@@ -90,7 +92,26 @@ def _git_commit() -> str | None:
         return None
 
 
-def build_architecture(name: str, pairs: Pairs, runbooks: RunbookIndex) -> Architecture:
+def install_hybrid_search(runbooks: RunbookIndex, rerank: bool):
+    """Replace the token-overlap search with dense+BM25 (+rerank). Returns the retriever so
+    architecture A uses the same one as the search_runbooks tool."""
+    from ..retrieval.embedders import OpenAIEmbedder
+    from ..retrieval.rerank import LLMReranker
+    from ..retrieval.retriever import build_hybrid
+
+    reranker = None
+    if rerank:
+        from openai import OpenAI
+
+        reranker = LLMReranker(OpenAI(), SETTINGS.models.cheap)
+    hy = build_hybrid(runbooks, "card", OpenAIEmbedder(SETTINGS.models.embed), reranker=reranker)
+    runbooks.use_search(lambda q, k: [h.runbook_id for h in hy.retrieve(q, k)])
+    return hy
+
+
+def build_architecture(
+    name: str, pairs: Pairs, runbooks: RunbookIndex, retriever=None
+) -> Architecture:
     if name == "oracle":
         return OracleArchitecture({s.alert.alert_id: c for c, s in pairs}, runbooks)
     if name == "constant":
@@ -100,7 +121,7 @@ def build_architecture(name: str, pairs: Pairs, runbooks: RunbookIndex) -> Archi
     if name == "A":
         from ..architectures import RagArchitecture
 
-        return RagArchitecture(runbooks)
+        return RagArchitecture(runbooks, retriever=retriever)
     raise SystemExit(
         f"unknown architecture '{name}'. B and C register here in later steps."
     )
@@ -116,16 +137,22 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=SETTINGS.runs_dir)
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--final", action="store_true")
+    ap.add_argument("--retrieval", choices=["placeholder", "hybrid", "hybrid-rerank"],
+                    default="placeholder")  # fmt: skip
     args = ap.parse_args()
     check_split_allowed(args.split, args.final)
 
     runbooks = RunbookIndex.load()
     cases = load_cases(args.golden_dir)
     pairs = select([(c, load_snapshot(c, args.golden_dir)) for c in cases], args.split)
-    arch = build_architecture(args.arch, pairs, runbooks)
+    retriever = None
+    if args.retrieval != "placeholder":
+        retriever = install_hybrid_search(runbooks, args.retrieval == "hybrid-rerank")
+    arch = build_architecture(args.arch, pairs, runbooks, retriever)
     run_id = args.run_id or f"{args.arch}-{args.split}-{datetime.now(UTC):%Y%m%d-%H%M%S}"
     card = execute(
-        arch, pairs, run_id, args.out, runbooks, args.repeats, args.timeout, args.split, args.final
+        arch, pairs, run_id, args.out, runbooks, args.repeats, args.timeout, args.split, args.final,
+        args.retrieval,
     )
     print(render_markdown(card))
     print(f"written to {args.out / run_id}")

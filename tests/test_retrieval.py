@@ -197,7 +197,8 @@ def test_query_text_kinds(snapshot):
 
 def test_experiment_runs_end_to_end_with_the_hashing_embedder(golden_results):
     rows = ex.run_experiment(golden_results, RB, HashingEmbedder(), STRATEGIES, "memory")
-    assert len(rows) == 2 + 3 * 2
+    # 2 placeholder rows + per strategy: dense, bm25, hybrid (2 query kinds each); no rerank rows
+    assert len(rows) == 2 + 3 * 3 * 2
     for r in rows:
         assert r["all"]["n"] == 50 and 0.0 <= r["all"]["hit3"] <= 1.0
     lexical = {

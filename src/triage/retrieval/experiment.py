@@ -20,7 +20,7 @@ from ..world.context import alert_with_context
 from ..world.runbooks import RunbookIndex
 from .chunking import STRATEGIES
 from .embedders import Embedder, HashingEmbedder, OpenAIEmbedder
-from .retriever import build_retriever
+from .retriever import build_hybrid, build_retriever
 
 QUERY_KINDS = ("alert", "alert+logs")
 
@@ -64,7 +64,7 @@ def evaluate(rank_fn, pairs, kind: str) -> dict[str, dict[str, float]]:
 
 
 def run_experiment(
-    pairs, runbooks: RunbookIndex, embedder: Embedder, strategies, store: str
+    pairs, runbooks: RunbookIndex, embedder: Embedder, strategies, store: str, reranker=None
 ) -> list[dict]:
     rows = []
     # reference: the Step 1 token-overlap placeholder, for context only
@@ -76,6 +76,18 @@ def run_experiment(
         for kind in QUERY_KINDS:
             res = evaluate(lambda q: [h.runbook_id for h in retriever.rank(q)], pairs, kind)
             rows.append({"retriever": embedder.name, "chunking": strategy, "query": kind, **res})
+        # Step 5: BM25 alone, then dense + BM25 (RRF), then + LLM rerank of the fused top 6
+        variants = [("bm25", None, True), ("hybrid", None, False)]
+        if reranker is not None:
+            variants.append(("hybrid+rerank", reranker, False))
+        for label, rr, bm25_only in variants:
+            hy = build_hybrid(runbooks, strategy, embedder, store=store, reranker=rr)
+            for kind in QUERY_KINDS:
+                fn = hy.bm25_rank if bm25_only else (lambda q: [h.runbook_id for h in hy.rank(q)])
+                rows.append(
+                    {"retriever": label, "chunking": strategy, "query": kind,
+                     **evaluate(fn, pairs, kind)}
+                )  # fmt: skip
     return rows
 
 
@@ -111,6 +123,7 @@ def main() -> None:
     ap.add_argument("--split", choices=["dev", "heldout", "all"], default="dev")
     ap.add_argument("--golden-dir", type=Path, default=DEFAULT_DIR)
     ap.add_argument("--out", type=Path, default=SETTINGS.runs_dir / "retrieval")
+    ap.add_argument("--rerank", action="store_true", help="add LLM-rerank rows (uses gpt-4.1-mini)")
     ap.add_argument("--final", action="store_true")
     args = ap.parse_args()
     check_split_allowed(args.split, args.final)
@@ -120,7 +133,16 @@ def main() -> None:
         [(c, load_snapshot(c, args.golden_dir)) for c in load_cases(args.golden_dir)], args.split
     )
     embedder = HashingEmbedder() if args.embedder == "hashing" else OpenAIEmbedder(args.model)
-    rows = run_experiment(pairs, runbooks, embedder, args.strategies.split(","), args.store)
+    reranker = None
+    if args.rerank:
+        from openai import OpenAI
+
+        from .rerank import LLMReranker
+
+        reranker = LLMReranker(OpenAI(), SETTINGS.models.cheap)
+    rows = run_experiment(
+        pairs, runbooks, embedder, args.strategies.split(","), args.store, reranker
+    )
     tokens = getattr(embedder, "tokens_used", None)
     text = render(rows, args.split, len(pairs), tokens)
     print(text)
