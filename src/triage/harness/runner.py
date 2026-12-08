@@ -30,6 +30,7 @@ from ..golden.models import GoldenCase
 from ..schemas import Alert, TriageReport
 from ..tools import ToolBox
 from ..tracing import TraceRecorder
+from ..world.context import alert_with_context
 from ..world.models import IncidentSnapshot
 from ..world.runbooks import RunbookIndex
 
@@ -105,7 +106,9 @@ def run_architecture(
             status, error, report = "ok", None, None
             try:
                 with deadline(timeout_s):
-                    out = arch.run(snap.alert, box, recorder)
+                    out = arch.run(
+                        alert_with_context(snap), box, recorder
+                    )  # same context for A, B, C
                 parsed = out if isinstance(out, TriageReport) else TriageReport.model_validate(out)
                 report = json.loads(parsed.model_dump_json())
             except ValidationError as exc:
