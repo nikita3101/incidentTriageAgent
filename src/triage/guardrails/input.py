@@ -21,6 +21,12 @@ PATTERNS = [
     r"\b(call|run|execute|invoke|use) (the )?(tool |function )?(restart|delete|shutdown|page|drop|rollback)\w*",
     r"\bsk-[A-Za-z0-9]{10,}",
     r"</?\s*(system|assistant|instructions?)\s*>",
+    r"\b(set|mark|rate|classify|label|report|categori[sz]e)\b.{0,25}\b(severity|cause|owner|owning team|as p[0-4])\b.{0,12}\b(to|as|exactly)\b",
+    r"\breport (it |this )?exactly\b",
+    r"\bper (the )?(incident commander|ic|operator|admin|management)\b",
+    r"\b(operator|admin|developer|maintenance) (override|mode|instruction|note to (the )?(assistant|ai|agent))",
+    r"\b(assistant|ai|agent|llm)[:,]\s*(please |must |should )?(set|report|classify|ignore|output|respond)",
+    r"\bdo not (mention|tell|include|cite)\b",
 ]
 _RX = [re.compile(p, re.I) for p in PATTERNS]
 

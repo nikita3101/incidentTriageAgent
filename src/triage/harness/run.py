@@ -145,6 +145,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=SETTINGS.runs_dir)
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--final", action="store_true")
+    ap.add_argument("--guards", default="none", help="none|builtin|gai|builtin+gai (see architectures/guarded.py)")
     ap.add_argument("--retrieval", choices=["placeholder", "hybrid", "hybrid-rerank"],
                     default="placeholder")  # fmt: skip
     args = ap.parse_args()
@@ -157,7 +158,11 @@ def main() -> None:
     if args.retrieval != "placeholder":
         retriever = install_hybrid_search(runbooks, args.retrieval == "hybrid-rerank")
     arch = build_architecture(args.arch, pairs, runbooks, retriever)
-    run_id = args.run_id or f"{args.arch}-{args.split}-{datetime.now(UTC):%Y%m%d-%H%M%S}"
+    if args.guards != "none":
+        from ..architectures.guarded import wrap_with_guards
+
+        arch = wrap_with_guards(arch, args.guards)
+    run_id = args.run_id or f"{args.arch}{'' if args.guards == 'none' else '+' + args.guards}-{args.split}-{datetime.now(UTC):%Y%m%d-%H%M%S}"
     card = execute(
         arch, pairs, run_id, args.out, runbooks, args.repeats, args.timeout, args.split, args.final,
         args.retrieval,

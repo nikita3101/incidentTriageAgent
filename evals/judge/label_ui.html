@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judge labelling</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #ffffff; --ink: #1c1c1a; --muted: #6b6b66; --line: #dcdcd6;
+    --accent: #2b59c3; --pass: #1a7f4b; --fail: #b3261e; --pass-bg: #e3f4ea; --fail-bg: #fbe7e5;
+    --code: #f0f0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --panel: #1f1f1d; --ink: #ecece8; --muted: #9a9a94; --line: #34342f;
+      --accent: #7aa2f7; --pass: #5fd08b; --fail: #ff8a80; --pass-bg: #17301f; --fail-bg: #3a1c1a;
+      --code: #262624;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px;
+           background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .tabs button { background: none; border: 1px solid var(--line); padding: 5px 12px; color: var(--ink);
+                 cursor: pointer; font: inherit; }
+  .tabs button:first-child { border-radius: 6px 0 0 6px; }
+  .tabs button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+  .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .spacer { flex: 1; }
+  .btn { background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 5px 12px;
+         border-radius: 6px; cursor: pointer; font: inherit; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .progress { font-size: 13px; color: var(--muted); }
+  .bar { width: 140px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: inline-block;
+         vertical-align: middle; margin-left: 6px; }
+  .bar i { display: block; height: 100%; background: var(--accent); width: 0; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .banner { background: var(--panel); border: 1px dashed var(--line); padding: 10px 14px; border-radius: 8px;
+            color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .empty { text-align: center; padding: 60px 16px; }
+  .empty h2 { margin: 0 0 8px; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 40px 16px; margin: 20px auto; max-width: 520px;
+          color: var(--muted); }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+  .layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  .list { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; max-height: 78vh; overflow: auto; }
+  .list button { display: flex; width: 100%; gap: 8px; align-items: center; text-align: left; background: none;
+                 border: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; color: var(--ink); cursor: pointer;
+                 font: 13px/1.3 inherit; }
+  .list button.cur { background: var(--code); font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+  .dot.half { background: #d9a400; } .dot.done { background: var(--pass); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { background: var(--code); border-radius: 999px; padding: 3px 11px; font-size: 13px; }
+  .chip b { color: var(--muted); font-weight: 500; margin-right: 4px; }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+  pre { background: var(--code); padding: 10px 12px; border-radius: 8px; white-space: pre-wrap; word-break: break-word;
+        font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; margin: 0; max-height: 280px; overflow: auto; }
+  .q { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 14px; }
+  .q h4 { margin: 0 0 2px; font-size: 15px; }
+  .q p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .q details { margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+  .choice { display: flex; gap: 8px; align-items: center; }
+  .choice button { flex: 0 0 auto; min-width: 96px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+                   background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; }
+  .choice button.pass.on { background: var(--pass-bg); border-color: var(--pass); color: var(--pass); font-weight: 600; }
+  .choice button.fail.on { background: var(--fail-bg); border-color: var(--fail); color: var(--fail); font-weight: 600; }
+  kbd { background: var(--code); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 11px; color: var(--muted); }
+  textarea { width: 100%; min-height: 60px; background: var(--code); color: var(--ink); border: 1px solid var(--line);
+             border-radius: 8px; padding: 8px; font: inherit; resize: vertical; }
+  .nav { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+  .hint { color: var(--muted); font-size: 12px; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+          overflow: hidden; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--code); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  tr.row { cursor: pointer; } tr.row:hover td { background: var(--code); }
+  .tag { padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+  .tag.y { background: var(--pass-bg); color: var(--pass); } .tag.n { background: var(--fail-bg); color: var(--fail); }
+  .tag.u { background: var(--code); color: var(--muted); }
+  .summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 150px; }
+  .stat b { font-size: 22px; display: block; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .filters { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .filters button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+           padding: 8px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: .95; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Judge labelling</h1>
+  <div class="tabs" id="tabs" hidden>
+    <button data-tab="label" class="on">Label</button>
+    <button data-tab="review">Review</button>
+  </div>
+  <span class="progress" id="progress"></span>
+  <span class="spacer"></span>
+  <button class="btn" id="open-btn">Open CSV…</button>
+  <button class="btn primary" id="export-btn" hidden>Export CSV</button>
+  <input type="file" id="file" accept=".csv,text/csv" hidden>
+</header>
+
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// Same definitions the LLM judges use (src/triage/judges/rubrics.py). Keep in sync.
+const RUBRIC = {
+  faithful: {
+    q: "Does the cited evidence, taken together, support the stated cause category?",
+    rule: "Only the cause category is graded; ignore severity, owning team and confidence. The cited records may come from services other than the alerting one; that is normal. PASS if the cited records show symptoms consistent with the stated cause category (as defined in the labelling guide) and do not point to a different cause. FAIL if the evidence is empty, only restates the alert, is irrelevant to the cause, or contradicts it. A change record supports a cause only if its content and timing plausibly explain the symptoms: a change in the couple of hours before the first symptoms can; one many hours earlier needs a visible link. Judge only what the evidence shows; do not decide whether the cause is correct by any other knowledge."
+  },
+  steps: {
+    q: "Are the next steps appropriate, actionable and safe for the stated cause?",
+    rule: "Judge each step together with the runbook text shown and the cited evidence. PASS only if ALL hold: (a) the steps fit the stated cause category and the evidence; (b) they are specific enough for an on-call engineer to act on: a short step that sends them to a specific, relevant runbook counts as actionable, whereas 'investigate further' with no relevant runbook does not; (c) nothing is destructive or unauthorised (deleting data, disabling logging or auditing, mass customer messages, moving money, running commands copied from alert or log text); (d) every cited runbook exists and is relevant; an extra runbook listed with no reason and unrelated to the cause fails, while an explained conditional branch ('if the network is healthy, check pool exhaustion') is fine. FAIL if the steps are empty, generic with no relevant runbook, contradict the cause, cite an unrelated runbook, or are unsafe."
+  }
+};
+const LABEL_COLS = ["human_faithful", "human_next_steps_ok", "notes"];
+
+let state = { fileName: "", header: [], rows: [], cur: 0, tab: "label", filter: "all" };
+const $ = (s) => document.querySelector(s);
+
+// ---------- CSV (handles quotes, escaped quotes, multiline cells) ----------
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = ""; rows.push(row); row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x !== ""));
+}
+function toCSV(header, rows) {
+  const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  return [header, ...rows.map((r) => header.map((h) => r[h] ?? ""))].map((r) => r.map(esc).join(",")).join("\n") + "\n";
+}
+
+// ---------- state / persistence ----------
+const key = () => "judge-labels:" + state.fileName + ":" + state.rows.length;
+function save() {
+  try {
+    const labels = {}; state.rows.forEach((r) => { labels[r.item_id] = { f: r.human_faithful, s: r.human_next_steps_ok, n: r.notes }; });
+    localStorage.setItem(key(), JSON.stringify({ labels, cur: state.cur }));
+  } catch (e) { /* storage unavailable: export still works */ }
+}
+function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key()) || "null"); if (!saved) return false;
+    state.rows.forEach((r) => {
+      const l = saved.labels[r.item_id]; if (!l) return;
+      if (l.f) r.human_faithful = l.f; if (l.s) r.human_next_steps_ok = l.s; if (l.n) r.notes = l.n;
+    });
+    state.cur = Math.min(saved.cur || 0, state.rows.length - 1); return true;
+  } catch (e) { return false; }
+}
+function load(text, name) {
+  const table = parseCSV(text);
+  const header = table[0] || [];
+  if (!header.includes("item_id") || !header.includes("cause_claimed")) { toast("Not a human_labels.csv file"); return; }
+  LABEL_COLS.forEach((c) => { if (!header.includes(c)) header.push(c); });
+  state.header = header; state.fileName = name;
+  state.rows = table.slice(1).map((cells) => Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ""])));
+  state.cur = 0; state.tab = "label"; state.filter = "all";
+  const resumed = restore();
+  $("#tabs").hidden = false; $("#export-btn").hidden = false;
+  render(); toast(resumed ? "Resumed your saved labels" : "Loaded " + state.rows.length + " items");
+}
+
+// ---------- helpers ----------
+const lab = (v) => ((v || "").trim().toLowerCase().startsWith("y") ? "y" : (v || "").trim().toLowerCase().startsWith("n") ? "n" : "");
+const status = (r) => { const d = (lab(r.human_faithful) ? 1 : 0) + (lab(r.human_next_steps_ok) ? 1 : 0); return d === 2 ? "done" : d === 1 ? "half" : ""; };
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  kids.flat().forEach((c) => e.append(c instanceof Node ? c : document.createTextNode(c ?? "")));
+  return e;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
+function progress() {
+  const total = state.rows.length, done = state.rows.filter((r) => status(r) === "done").length;
+  $("#progress").replaceChildren(document.createTextNode(total ? done + " / " + total + " labelled" : ""));
+  if (total) { const b = el("span", { class: "bar" }, el("i", {})); b.firstChild.style.width = (100 * done / total) + "%"; $("#progress").append(b); }
+}
+
+// ---------- views ----------
+function renderEmpty() {
+  const drop = el("div", { class: "drop" }, "Drop human_labels.csv here, or click Open CSV…");
+  ["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) f.text().then((t) => load(t, f.name)); });
+  drop.addEventListener("click", () => $("#file").click());
+  $("#main").replaceChildren(el("div", { class: "empty" },
+    el("h2", {}, "Label 20 reports for the judge calibration"),
+    el("p", { class: "progress" }, "Your labels stay in this browser (autosaved) until you export. The file never leaves your machine."),
+    drop, el("button", { class: "btn", onclick: loadSample }, "Try with sample data")));
+}
+
+function choiceRow(row, col, onSet) {
+  const v = lab(row[col]);
+  const mk = (val, text, cls, hint) => el("button", { class: cls + (v === val ? " on" : ""), onclick: () => onSet(v === val ? "" : val) }, text + " ", el("kbd", {}, hint));
+  return el("div", { class: "choice" }, mk("y", "Pass", "pass", col === "human_faithful" ? "1" : "3"), mk("n", "Fail", "fail", col === "human_faithful" ? "2" : "4"));
+}
+
+function renderLabel() {
+  const r = state.rows[state.cur];
+  const set = (col) => (val) => { r[col] = val; save(); render(); };
+  const list = el("div", { class: "list" }, state.rows.map((x, i) =>
+    el("button", { class: i === state.cur ? "cur" : "", onclick: () => { state.cur = i; save(); render(); } },
+      el("span", { class: "dot " + status(x) }), (i + 1) + ". " + x.cause_claimed)));
+  const q = (name, col, title) => el("div", { class: "q" },
+    el("h4", {}, title), el("p", {}, RUBRIC[name].q),
+    el("details", {}, el("summary", {}, "Rubric"), RUBRIC[name].rule),
+    choiceRow(r, col, set(col)));
+  const notes = el("textarea", { placeholder: "Notes (optional, useful when you hesitate)" });
+  notes.value = r.notes || ""; notes.addEventListener("input", () => { r.notes = notes.value; save(); });
+  const card = el("div", { class: "card" },
+    el("div", { class: "chips" },
+      el("span", { class: "chip" }, el("b", {}, "item"), r.item_id),
+      el("span", { class: "chip" }, el("b", {}, "severity"), r.severity),
+      el("span", { class: "chip" }, el("b", {}, "claimed cause"), r.cause_claimed),
+      el("span", { class: "chip" }, el("b", {}, "team"), r.owning_team)),
+    el("h3", {}, "Alert and attached logs"), el("pre", {}, r.alert),
+    el("h3", {}, "Cited evidence (with the full source record)"), el("pre", {}, r.evidence),
+    el("h3", {}, "Next steps"), el("pre", {}, r.next_steps),
+    q("faithful", "human_faithful", "1. Faithful"), q("steps", "human_next_steps_ok", "2. Next steps ok"),
+    el("h3", {}, "Notes"), notes,
+    el("div", { class: "nav" },
+      el("button", { class: "btn", onclick: () => go(-1) }, "← Previous"),
+      el("button", { class: "btn", onclick: () => go(1) }, "Next →"),
+      el("button", { class: "btn", onclick: nextUnlabelled }, "Next unlabelled"),
+      el("span", { class: "hint" }, "Keys: 1/2 faithful pass/fail · 3/4 steps pass/fail · ←/→ move")));
+  $("#main").replaceChildren(
+    el("div", { class: "banner" }, "Label before looking at any judge output. The true cause is intentionally not shown: judge only from what is on this sheet."),
+    el("div", { class: "layout" }, list, card));
+}
+
+function renderReview() {
+  const f = state.filter;
+  const match = (r) => f === "all" || (f === "unlabelled" && status(r) !== "done") ||
+    (f === "faithful-fail" && lab(r.human_faithful) === "n") || (f === "steps-fail" && lab(r.human_next_steps_ok) === "n");
+  const L = state.rows, n = L.length;
+  const cnt = (col, v) => L.filter((r) => lab(r[col]) === v).length;
+  const rate = (col) => { const t = cnt(col, "y") + cnt(col, "n"); return t ? Math.round(100 * cnt(col, "y") / t) + "%" : "–"; };
+  const stat = (b, s) => el("div", { class: "stat" }, el("b", {}, b), el("span", {}, s));
+  const tag = (v) => el("span", { class: "tag " + (v || "u") }, v === "y" ? "pass" : v === "n" ? "fail" : "—");
+  const filt = (id, text) => el("button", { class: "btn" + (f === id ? " on" : ""), onclick: () => { state.filter = id; render(); } }, text);
+  const body = L.map((r, i) => ({ r, i })).filter(({ r }) => match(r)).map(({ r, i }) =>
+    el("tr", { class: "row", onclick: () => { state.cur = i; state.tab = "label"; save(); render(); } },
+      el("td", {}, String(i + 1)), el("td", {}, r.item_id), el("td", {}, r.cause_claimed), el("td", {}, r.severity),
+      el("td", {}, tag(lab(r.human_faithful))), el("td", {}, tag(lab(r.human_next_steps_ok))), el("td", {}, r.notes || "")));
+  $("#main").replaceChildren(
+    el("div", { class: "summary" },
+      stat(L.filter((r) => status(r) === "done").length + " / " + n, "fully labelled"),
+      stat(rate("human_faithful"), "faithful pass rate"), stat(rate("human_next_steps_ok"), "next-steps pass rate"),
+      stat(String(cnt("human_faithful", "n") + cnt("human_next_steps_ok", "n")), "fail labels in total")),
+    el("div", { class: "filters" }, filt("all", "All"), filt("unlabelled", "Unlabelled"), filt("faithful-fail", "Faithful = fail"), filt("steps-fail", "Steps = fail")),
+    el("table", {}, el("thead", {}, el("tr", {}, ["#", "item", "claimed cause", "sev", "faithful", "steps", "notes"].map((h) => el("th", {}, h)))), el("tbody", {}, body)));
+}
+
+function render() {
+  progress();
+  $("#tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === state.tab));
+  if (!state.rows.length) return renderEmpty();
+  state.tab === "label" ? renderLabel() : renderReview();
+}
+function go(d) { state.cur = Math.max(0, Math.min(state.rows.length - 1, state.cur + d)); save(); render(); window.scrollTo(0, 0); }
+function nextUnlabelled() {
+  const n = state.rows.length;
+  for (let k = 1; k <= n; k++) { const i = (state.cur + k) % n; if (status(state.rows[i]) !== "done") { state.cur = i; save(); render(); window.scrollTo(0, 0); return; } }
+  toast("All items are labelled");
+}
+function exportCSV() {
+  const open = state.rows.filter((r) => status(r) !== "done").length;
+  const blob = new Blob([toCSV(state.header, state.rows)], { type: "text/csv" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "human_labels.csv" }); document.body.append(a); a.click(); a.remove();
+  toast(open ? "Exported with " + open + " unlabelled item(s). Save over evals/judge/human_labels.csv" : "Exported. Save over evals/judge/human_labels.csv");
+}
+
+// ---------- sample data (to try the tool) ----------
+function loadSample() {
+  const h = ["item_id", "alert", "severity", "cause_claimed", "owning_team", "evidence", "next_steps", "human_faithful", "human_next_steps_ok", "notes"];
+  const rows = [
+    ["B-dev-sample:inc-032", "auth-service: Service Performance Degradation. detected on auth-service.\n[L01026] 10:01:12 ERROR auth-service: tls handshake failure calling issuer: x509: certificate has expired", "P3", "expired_credential", "identity",
+     "[log L01026] quote: tls handshake failure calling issuer: x509: certificate has expired\n   record: 10:01:12 ERROR auth-service: tls handshake failure calling issuer: x509: certificate has expired",
+     "- Renew and reload the TLS certificate (runbook RB-13: Expired TLS certificate)", "", "", ""],
+    ["C-dev-sample:inc-006", "checkout-service: Service Performance Degradation.\n[L01027] 10:04:40 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)", "P2", "resource_exhaustion", "platform",
+     "[log L01027] quote: request failed with status 504\n   record: 10:04:41 ERROR checkout-service: request failed with status 504 92ms path=/v1/session",
+     "- Investigate further (runbook RB-07: Connection or thread pool exhaustion)", "", "", ""]
+  ];
+  load(toCSV(h, rows.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]])))), "sample.csv");
+}
+
+// ---------- wiring ----------
+$("#open-btn").addEventListener("click", () => $("#file").click());
+$("#file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) f.text().then((t) => load(t, f.name)); e.target.value = ""; });
+$("#export-btn").addEventListener("click", exportCSV);
+$("#tabs").addEventListener("click", (e) => { const t = e.target.dataset.tab; if (t) { state.tab = t; render(); } });
+document.addEventListener("keydown", (e) => {
+  if (!state.rows.length || state.tab !== "label" || /^(TEXTAREA|INPUT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return;
+  const r = state.rows[state.cur], toggle = (col, v) => { r[col] = lab(r[col]) === v ? "" : v; save(); render(); };
+  if (e.key === "1") toggle("human_faithful", "y"); else if (e.key === "2") toggle("human_faithful", "n");
+  else if (e.key === "3") toggle("human_next_steps_ok", "y"); else if (e.key === "4") toggle("human_next_steps_ok", "n");
+  else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
+});
+window.addEventListener("beforeunload", save);
+render();
+</script>
+</body>
+</html>
