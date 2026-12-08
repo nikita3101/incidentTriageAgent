@@ -71,3 +71,17 @@ def test_severity_level_for_within_one_scorer():
 def test_tool_args_bounds():
     with pytest.raises(ValidationError):
         GetRecentChangesArgs(service="api", hours_back=10_000)
+
+
+def test_null_evidence_and_next_steps_mean_empty():
+    from triage.schemas import TriageReport
+
+    r = TriageReport(
+        severity="P3",
+        cause_category="network",
+        owning_team="networking",
+        evidence=None,
+        next_steps=None,
+        confidence=0.5,
+    )
+    assert r.evidence == [] and r.next_steps == []

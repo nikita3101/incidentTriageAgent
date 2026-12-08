@@ -122,8 +122,12 @@ def build_architecture(
         from ..architectures import RagArchitecture
 
         return RagArchitecture(runbooks, retriever=retriever)
+    if name == "B":
+        from ..architectures.b_react import ReactArchitecture
+
+        return ReactArchitecture()
     raise SystemExit(
-        f"unknown architecture '{name}'. B and C register here in later steps."
+        f"unknown architecture '{name}'. C registers here in a later step."
     )
 
 

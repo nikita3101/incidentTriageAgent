@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Severity(StrEnum):
@@ -78,6 +78,12 @@ class TriageReport(_Strict):
     evidence: list[EvidenceItem] = Field(default_factory=list)
     next_steps: list[NextStep] = Field(default_factory=list)
     confidence: float = Field(ge=0.0, le=1.0)
+
+    @field_validator("evidence", "next_steps", mode="before")
+    @classmethod
+    def _null_means_empty(cls, v):
+        # Models often send null for "none"; that is not an invalid report. (LLM output boundary.)
+        return [] if v is None else v
 
     @model_validator(mode="after")
     def p1_p2_need_evidence(self) -> TriageReport:

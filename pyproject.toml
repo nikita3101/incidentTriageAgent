@@ -8,6 +8,8 @@ dependencies = [
     "python-dotenv>=1.0",
     "openai>=1.50",
     "qdrant-client>=1.20.0",
+    "langgraph>=1.2.25",
+    "langchain-openai>=1.8.7",
 ]
 
 [dependency-groups]
