@@ -1,47 +1,26 @@
 """Architecture B: one ReAct agent with all seven tools, built as a LangGraph state graph.
 
-    agent --(tool calls)--> tools --> agent ... --(submit_report)--> END
-
-Our own pieces stay in charge of what the eval measures: `ToolBox` validates arguments, enforces
-the allowlist and traces every tool call; every LLM call is traced here with tokens, cost and
-latency. LangGraph only runs the loop. The agent ends by calling `submit_report` (the
-TriageReport schema). After MAX_STEPS model calls it is forced to submit.
+`ToolBox` validates arguments, enforces the allowlist and traces every tool call; the shared
+loop (`loop.run_loop`) traces every LLM call. LangGraph only runs the loop. The agent ends by
+calling `submit_report` (the TriageReport schema); after MAX_STEPS model calls it is forced to.
 """
 
 from __future__ import annotations
 
-import json
-from typing import Annotated, Any, TypedDict
+from typing import Any
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
-from langgraph.graph import END, StateGraph
-from langgraph.graph.message import add_messages
-
-from ..config import SETTINGS, cost_usd
+from ..config import SETTINGS
 from ..prompts import alert_block, knowledge_block, label_guide
-from ..schemas import Alert, EventType, TriageReport
+from ..schemas import Alert
 from ..tools import ToolBox
 from ..tools.args import openai_tool_specs
 from ..tracing import TraceRecorder
+from .loop import SUBMIT, SUBMIT_SPEC, run_loop
 
 MAX_STEPS = 20
-NUDGE_AT = (6, 10, 15)  # model calls made so far; B only submits early when nudged (see Step 6 run 2)
-SUBMIT = "submit_report"
+NUDGE_AT = (6, 10, 15)  # model calls made so far; B only submits early when nudged (Step 6 runs)
 
-_SUBMIT_SPEC = {
-    "type": "function",
-    "function": {
-        "name": SUBMIT,
-        "description": "Submit the final triage report. Call this once, when you are done.",
-        "parameters": TriageReport.model_json_schema(),
-    },
-}
-
-
-class State(TypedDict):
-    messages: Annotated[list, add_messages]
-    report: dict | None
-    llm_calls: int
+__all__ = ["MAX_STEPS", "NUDGE_AT", "SUBMIT", "ReactArchitecture"]
 
 
 def _system(guide: str) -> str:
@@ -81,72 +60,22 @@ class ReactArchitecture:
             from langchain_openai import ChatOpenAI
 
             llm = ChatOpenAI(model=model or SETTINGS.models.strong, temperature=SETTINGS.temperature)
+        self.llm = llm
         self.model = model or SETTINGS.models.strong
         self.max_steps = max_steps
-        specs = openai_tool_specs() + [_SUBMIT_SPEC]
-        self.free = llm.bind_tools(specs, tool_choice="required")
-        self.forced = llm.bind_tools([_SUBMIT_SPEC], tool_choice=SUBMIT)
         self.system = _system(label_guide())
 
-    def _graph(self, toolbox: ToolBox, recorder: TraceRecorder):
-        def agent(state: State) -> dict:
-            n = state["llm_calls"]
-            llm = self.forced if n >= self.max_steps - 1 else self.free
-            msgs = state["messages"]
-            left = self.max_steps - n
-            if n in NUDGE_AT:  # ephemeral, not stored
-                msgs = msgs + [
-                    HumanMessage(f"{left} steps left. Submit as soon as you can cite evidence.")
-                ]
-            with recorder.timed() as t:
-                msg: AIMessage = llm.invoke(msgs)
-            usage = getattr(msg, "usage_metadata", None) or {}
-            tin, tout = usage.get("input_tokens", 0), usage.get("output_tokens", 0)
-            recorder.emit(
-                "single",
-                EventType.LLM_CALL,
-                model=self.model,
-                tokens_in=tin,
-                tokens_out=tout,
-                cost_usd=cost_usd(self.model, tin, tout),
-                latency_ms=t["ms"],
-                result_preview=json.dumps([c["name"] for c in msg.tool_calls]) or msg.content,
-            )
-            return {"messages": [msg], "llm_calls": n + 1}
-
-        def tools(state: State) -> dict:
-            out: list = []
-            for call in state["messages"][-1].tool_calls:
-                if call["name"] == SUBMIT:
-                    return {"report": call["args"]}  # ends the run; other calls are dropped
-                result = toolbox.call(call["name"], call["args"])
-                out.append(ToolMessage(content=result.to_text(), tool_call_id=call["id"]))
-            return {"messages": out}
-
-        def route(state: State) -> str:
-            return "tools" if state["messages"][-1].tool_calls else END
-
-        def after_tools(state: State) -> str:
-            return END if state.get("report") is not None else "agent"
-
-        g = StateGraph(State)
-        g.add_node("agent", agent)
-        g.add_node("tools", tools)
-        g.set_entry_point("agent")
-        g.add_conditional_edges("agent", route, {"tools": "tools", END: END})
-        g.add_conditional_edges("tools", after_tools, {"agent": "agent", END: END})
-        return g.compile()
-
     def run(self, alert: Alert, toolbox: ToolBox, recorder: TraceRecorder) -> dict:
-        graph = self._graph(toolbox, recorder)
-        final = graph.invoke(
-            {
-                "messages": [SystemMessage(self.system), HumanMessage(alert_block(alert))],
-                "report": None,
-                "llm_calls": 0,
-            },
-            {"recursion_limit": 2 * self.max_steps + 5},
+        return run_loop(
+            self.llm,
+            model=self.model,
+            agent="single",
+            system=self.system,
+            user=alert_block(alert),
+            specs=openai_tool_specs(),
+            final_spec=SUBMIT_SPEC,
+            handle_tool=lambda name, args: toolbox.call(name, args).to_text(),
+            recorder=recorder,
+            max_steps=self.max_steps,
+            nudge_at=NUDGE_AT,
         )
-        if final.get("report") is None:
-            raise RuntimeError("agent ended without calling submit_report")
-        return final["report"]

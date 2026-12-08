@@ -126,8 +126,12 @@ def build_architecture(
         from ..architectures.b_react import ReactArchitecture
 
         return ReactArchitecture()
+    if name == "C":
+        from ..architectures.c_multi import MultiAgentArchitecture
+
+        return MultiAgentArchitecture()
     raise SystemExit(
-        f"unknown architecture '{name}'. C registers here in a later step."
+        f"unknown architecture '{name}'. Choose A, B, C, oracle, constant or random."
     )
 
 
