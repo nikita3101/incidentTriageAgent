@@ -69,3 +69,32 @@ def build_retriever(
         raise ValueError(f"unknown store '{store}'")
     backend.add(chunks, vectors)
     return Retriever(backend, embedder, n_chunks=len(chunks))
+
+
+def build_hybrid(
+    runbooks: RunbookIndex,
+    strategy: str,
+    embedder: Embedder,
+    store: str = "memory",
+    reranker=None,
+    qdrant_path: Path | None = None,
+):
+    """Dense retriever + BM25 over the same chunks, fused with RRF, optional rerank."""
+    from .chunking import split_sections
+    from .hybrid import HybridRetriever
+
+    dense = build_retriever(runbooks, strategy, embedder, store, qdrant_path)
+    chunks = make_chunks(runbooks, strategy)
+    cards = {}
+    for rb in runbooks.all():
+        sec = split_sections(rb.body)
+        cards[rb.id] = f"{rb.title}\n" + "\n".join(
+            f"{k}: {sec[k]}" for k in ("When to use", "Symptoms") if k in sec
+        )
+    return HybridRetriever(
+        dense,
+        {c.id: c.text for c in chunks},
+        {c.id: c.runbook_id for c in chunks},
+        cards,
+        reranker,
+    )
