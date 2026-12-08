@@ -13,3 +13,4 @@ __pycache__/
 # run output (traces, scorecards)
 runs/*
 !runs/.gitkeep
+.DS_Store
