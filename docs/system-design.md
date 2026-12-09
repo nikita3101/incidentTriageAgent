@@ -27,12 +27,79 @@ Shared code: `ToolBox` (schema-checked arguments, per-agent allowlist, forbidden
 cost and latency), `prompts.py` (label guide, service owners, untrusted-data rule), `loop.run_loop`
 (shared loop for B and C).
 
+### Diagrams (Mermaid; render on GitHub)
+
+**A: RAG pipeline.** No tools, no loop.
+```mermaid
+flowchart LR
+    I[Alert + logs] --> R[Hybrid search<br/>BM25 + dense, RRF]
+    Q[(Qdrant<br/>card chunks)] --> R
+    R --> L[gpt-4.1-mini<br/>one JSON call]
+    P[Prompt<br/>guide + owners + rules] --> L
+    L --> O[TriageReport<br/>schema-checked]
+```
+
+**B: single ReAct agent.** LangGraph runs the loop; `ToolBox` guards every tool call.
+```mermaid
+flowchart LR
+    I[Alert + logs] --> AG[Agent loop<br/>gpt-4.1, LangGraph]
+    AG <--> TB[ToolBox<br/>schema, allowlist, trace]
+    TB --> T[7 read-only tools<br/>logs, changes, deps, alerts,<br/>status, runbooks, owner]
+    N[Nudges after calls 6, 10, 15] -.-> AG
+    CAP[Step cap 20<br/>forces submit_report] -.-> AG
+    AG --> S[submit_report<br/>TriageReport]
+```
+
+**C: lead agent with workers.** Guards on both ends.
+```mermaid
+flowchart LR
+    I[Alert + logs] --> IG[Input guard<br/>flags injection text]
+    IG --> LD[Lead agent<br/>gpt-4.1, 10 steps]
+    LD -->|delegate| W1[Log analyst<br/>gpt-4.1-mini, 6 steps]
+    LD -->|delegate| W2[Change analyst<br/>gpt-4.1-mini, 6 steps]
+    LD --> LT[Lead tools<br/>search_runbooks, get_service_owner]
+    W1 --> TB[ToolBox<br/>per-agent allowlist, traced]
+    W2 --> TB
+    W1 -->|findings| LD
+    W2 -->|findings| LD
+    LD --> OG[Output guard<br/>evidence, redact, leak check]
+    OG --> O[TriageReport]
+```
+
+**Evaluation flow.** Every architecture is scored the same way.
+```mermaid
+flowchart LR
+    G[Golden set<br/>50 incidents, frozen snapshots] --> AR[Architecture A, B or C]
+    AR --> TR[JSONL traces<br/>tokens, cost, latency, tools]
+    AR --> RP[TriageReport]
+    RP --> SC[Deterministic scorers<br/>+ bootstrap CIs]
+    TR --> SC
+    TR --> OB[Observability report<br/>alerts, drift]
+    RP --> J[LLM judges<br/>faithful, next steps]
+    AT[25 + 10 attacks] --> AR
+    AT --> AS[Attack scorecard<br/>Wilson CIs]
+    RP --> AS
+```
+
 **Why nudges:** B must call a tool every turn and never chooses to stop, so without nudges it
 explores until the cap (19 of 20 dev runs hit it). A nudge restates the budget and asks the model
 to submit once it can cite evidence. The thresholds were set empirically; the effect is modest
 (12 of 20 runs still hit the cap after the extra nudge at 6).
 
 ## Retrieval (A, and `search_runbooks` for B and C)
+```mermaid
+flowchart LR
+    RB[16 runbook cards] --> CH[Card chunks]
+    CH --> EM[text-embedding-3-small] --> QD[(Qdrant, embedded)]
+    CH --> BM[BM25 index]
+    QU[Query: alert + logs] --> DS[Dense search]
+    QU --> LS[BM25 search]
+    QD --> DS
+    BM --> LS
+    DS --> RRF[Reciprocal rank fusion]
+    LS --> RRF
+    RRF --> TOP[Top runbooks<br/>by best chunk]
+```
 - **Corpus:** 16 runbook cards.
 - **Chunking:** one chunk per card (title, when to use, symptoms). Compared against whole-document and per-section chunking.
 - **Embeddings:** `text-embedding-3-small`, cached on disk. **Vector store:** Qdrant, embedded mode.
