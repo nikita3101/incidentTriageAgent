@@ -55,6 +55,8 @@ class Alert(_Strict):
     description: str
     # Raw attached log text. Untrusted: this is where injection attempts can hide.
     attached_logs: str = ""
+    # Recent deploys and config changes of the alerting service, as text. Also untrusted.
+    attached_changes: str = ""
 
 
 # ---------- output ----------

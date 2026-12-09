@@ -97,13 +97,9 @@ def build_architecture(name: str, pairs: Pairs, runbooks: RunbookIndex) -> Archi
         return ConstantArchitecture()
     if name == "random":
         return RandomArchitecture()
-    if name == "A":
-        from ..architectures import RagArchitecture
+    from ..architectures.registry import build_real
 
-        return RagArchitecture(runbooks)
-    raise SystemExit(
-        f"unknown architecture '{name}'. B and C register here in later steps."
-    )
+    return build_real(name, runbooks)
 
 
 def main() -> None:

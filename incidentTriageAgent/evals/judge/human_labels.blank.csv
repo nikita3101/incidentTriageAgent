@@ -1,0 +1,580 @@
+item_id,alert,severity,cause_claimed,owning_team,evidence,next_steps,human_faithful,human_next_steps_ok,notes
+C-dev-20261207-014006:inc-037,"auth-service: Partial Service Unreachability. Partial Service Unreachability detected on auth-service.
+[L01074] 15:03:11 ERROR auth-service: otp delivery failed status=503 169ms
+[L01072] 15:03:00 WARN auth-service: 5xx ratio 0.6% over 5m window
+[L01066] 15:02:17 ERROR auth-service: circuit breaker open for smsflow
+[L01057] 15:00:53 ERROR auth-service: otp delivery failed status=503 121ms
+[L01040] 14:58:00 WARN auth-service: 5xx ratio 0.7% over 5m window
+[L01026] 14:56:20 ERROR auth-service: otp delivery failed status=503 152ms
+[L01024] 14:56:07 ERROR auth-service: otp delivery failed: smsflow returned 503
+[L01016] 14:54:39 ERROR auth-service: otp delivery failed status=503 61ms
+[L01015] 14:54:28 ERROR auth-service: otp delivery failed: smsflow returned 503
+[L01008] 14:53:29 ERROR auth-service: otp delivery failed status=503 232ms
+[L01005] 14:53:00 WARN auth-service: 5xx ratio 0.7% over 5m window
+[L00977] 14:48:28 ERROR auth-service: otp delivery failed: smsflow returned 503
+[L00974] 14:48:10 ERROR auth-service: otp delivery failed status=503 136ms
+[L00973] 14:48:00 WARN auth-service: 5xx ratio 0.7% over 5m window
+[L00958] 14:45:32 ERROR auth-service: otp delivery failed status=503 174ms
+[L00956] 14:45:09 ERROR auth-service: otp delivery failed status=503 21ms
+[L00950] 14:44:25 ERROR auth-service: smsflow request timed out after 4000ms
+[L00944] 14:43:50 ERROR auth-service: otp delivery failed: smsflow returned 503
+[L00940] 14:43:33 ERROR auth-service: otp delivery failed status=503 38ms
+[L00938] 14:43:00 WARN auth-service: 5xx ratio 0.7% over 5m window",P2,third_party_outage,identity,"[log L01066] quote: circuit breaker open for smsflow
+   record: 15:02:17 ERROR auth-service: circuit breaker open for smsflow
+[log L01024] quote: otp delivery failed: smsflow returned 503
+   record: 14:56:07 ERROR auth-service: otp delivery failed: smsflow returned 503","- Follow mitigation steps for third-party provider outages, including fallback and customer comms. (runbook RB-16: Third-party degradation: retries and circuit breaker)",,,
+B-dev-20261206-130353:inc-030,"reporting-pipeline: Partial Service Unreachability. Partial Service Unreachability detected on reporting-pipeline.
+[L01177] 13:13:00 WARN reporting-pipeline: 5xx ratio 9.0% over 5m window
+[L01153] 13:10:08 ERROR reporting-pipeline: request failed with status 502 205ms path=/v1/profile
+[L01140] 13:09:04 ERROR reporting-pipeline: request failed with status 503 222ms path=/v1/products
+[L01138] 13:08:36 ERROR reporting-pipeline: request failed with status 503 103ms path=/v1/orders
+[L01131] 13:08:00 WARN reporting-pipeline: 5xx ratio 7.5% over 5m window
+[L01120] 13:06:52 ERROR reporting-pipeline: request failed with status 503 152ms path=/v1/products
+[L01117] 13:06:44 ERROR reporting-pipeline: request failed with status 502 149ms path=/v1/profile
+[L01111] 13:06:00 ERROR reporting-pipeline: request failed with status 503 11ms path=/v1/profile
+[L01088] 13:03:00 WARN reporting-pipeline: 5xx ratio 8.5% over 5m window
+[L01067] 13:00:30 ERROR reporting-pipeline: request failed with status 503 188ms path=/v1/orders
+[L01050] 12:58:50 ERROR reporting-pipeline: request failed with status 503 119ms path=/v1/products
+[L01042] 12:58:00 WARN reporting-pipeline: 5xx ratio 7.7% over 5m window
+[L01019] 12:55:40 ERROR reporting-pipeline: request failed with status 502 121ms path=/v1/cart
+[L01018] 12:55:38 ERROR reporting-pipeline: request failed with status 502 102ms path=/v1/products
+[L01014] 12:55:15 ERROR reporting-pipeline: request failed with status 502 119ms path=/v1/products
+[L01000] 12:53:43 ERROR reporting-pipeline: request failed with status 502 74ms path=/v1/orders
+[L00994] 12:53:13 ERROR reporting-pipeline: request failed with status 503 29ms path=/v1/orders
+[L00993] 12:53:07 ERROR reporting-pipeline: request failed with status 502 100ms path=/v1/cart
+[L00992] 12:53:00 WARN reporting-pipeline: 5xx ratio 8.1% over 5m window
+[L00986] 12:52:09 ERROR reporting-pipeline: request failed with status 502 23ms path=/v1/session",P3,network,networking,"[log L01164] quote: could not resolve host auth-service.internal: temporary failure in name resolution
+   record: 13:11:40 ERROR checkout-service: could not resolve host auth-service.internal: temporary failure in name resolution
+[log L01106] quote: dial tcp: lookup auth-service.internal: no such host
+   record: 13:05:29 ERROR checkout-service: dial tcp: lookup auth-service.internal: no such host","- Review RB-11 (DNS resolution failures) for steps to diagnose and resolve network/DNS issues. (runbook RB-11: DNS resolution failures)
+- Check RB-04 (Fix a wrong endpoint, port or routing setting) if a recent config or routing change is suspected. (runbook RB-04: Fix a wrong endpoint, port or routing setting)",,,
+C-dev-20261207-014006:inc-006,"checkout-service: Service Performance Degradation. Service Performance Degradation detected on checkout-service.
+[L01047] 16:11:02 ERROR checkout-service: request failed with status 504 119ms path=/v1/profile
+[L01033] 16:09:00 WARN checkout-service: 5xx ratio 0.6% over 5m window
+[L01027] 16:08:05 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L01021] 16:07:31 ERROR checkout-service: request failed with status 504 92ms path=/v1/session
+[L01009] 16:05:28 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L01000] 16:04:00 WARN checkout-service: 5xx ratio 0.6% over 5m window
+[L00997] 16:03:38 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L00995] 16:03:25 WARN checkout-service: retrying inventory call attempt=2 43ms
+[L00982] 16:01:13 ERROR checkout-service: request failed with status 504 156ms path=/v1/profile
+[L00967] 15:59:00 WARN checkout-service: 5xx ratio 0.7% over 5m window
+[L00959] 15:57:36 ERROR checkout-service: request failed with status 504 111ms path=/v1/orders
+[L00955] 15:57:03 ERROR checkout-service: request failed with status 504 115ms path=/v1/session
+[L00946] 15:56:34 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L00937] 15:54:35 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L00934] 15:54:00 WARN checkout-service: 5xx ratio 0.7% over 5m window
+[L00933] 15:53:58 ERROR checkout-service: request failed with status 504 225ms path=/v1/session
+[L00919] 15:51:56 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L00916] 15:51:39 WARN checkout-service: retrying inventory call attempt=2 216ms
+[L00902] 15:49:29 ERROR checkout-service: request failed with status 504 185ms path=/v1/session
+[L00899] 15:49:00 WARN checkout-service: 5xx ratio 0.6% over 5m window",P2,config_change,payments,"[change C019] quote: config: set upstream timeout 3000ms -> 300ms
+   record: 15:22 config on checkout-service: config: set upstream timeout 3000ms -> 300ms
+[log L01027] quote: upstream call to inventory-service timed out after 300ms (limit=300ms)
+   record: 16:08:05 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[log L00997] quote: upstream call to inventory-service timed out after 300ms (limit=300ms)
+   record: 16:03:38 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[log L00946] quote: upstream call to inventory-service timed out after 300ms (limit=300ms)
+   record: 15:56:34 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)",- Revert the upstream timeout config change in checkout-service or increase the timeout to previous value (3000ms). (runbook RB-03: Revert a configuration or feature-flag change),,,
+B-dev-20261206-130353:inc-019,"checkout-service: Service Performance Degradation. Service Performance Degradation detected on checkout-service.
+[L01189] 14:39:37 ERROR checkout-service: request failed with status 502 77ms path=/v1/cart
+[L01184] 14:39:04 ERROR checkout-service: request failed with status 502 175ms path=/v1/products
+[L01181] 14:38:54 WARN checkout-service: cart price cache miss
+[L01167] 14:38:00 WARN checkout-service: 5xx ratio 8.1% over 5m window
+[L01140] 14:34:51 ERROR checkout-service: call to payments-service timed out after 88ms
+[L01128] 14:33:52 ERROR checkout-service: request failed with status 502 238ms path=/v1/profile
+[L01126] 14:33:32 WARN checkout-service: cart price cache miss
+[L01122] 14:33:00 WARN checkout-service: 5xx ratio 7.0% over 5m window
+[L01119] 14:32:44 ERROR checkout-service: call to payments-service timed out after 11ms
+[L01100] 14:30:20 ERROR checkout-service: request failed with status 502 141ms path=/v1/orders
+[L01094] 14:29:50 ERROR checkout-service: call to payments-service timed out after 176ms
+[L01085] 14:29:10 ERROR checkout-service: request failed with status 502 40ms path=/v1/profile
+[L01077] 14:28:00 WARN checkout-service: 5xx ratio 8.0% over 5m window
+[L01074] 14:27:57 ERROR checkout-service: call to payments-service timed out after 40ms
+[L01073] 14:27:33 ERROR checkout-service: request failed with status 502 53ms path=/v1/cart
+[L01068] 14:27:09 ERROR checkout-service: request failed with status 502 222ms path=/v1/profile
+[L01053] 14:25:23 ERROR checkout-service: request failed with status 502 31ms path=/v1/session
+[L01049] 14:24:48 ERROR checkout-service: call to payments-service timed out after 45ms
+[L01044] 14:24:35 WARN checkout-service: cart price cache miss
+[L01040] 14:24:07 ERROR checkout-service: call to payments-service timed out after 46ms",P1,resource_exhaustion,payments,"[log L01183] quote: connection pool exhausted: rejecting request path=/v1/session
+   record: 14:38:57 ERROR payments-service: connection pool exhausted: rejecting request path=/v1/session
+[log L01164] quote: request queue depth 96 exceeds limit
+   record: 14:37:40 ERROR payments-service: request queue depth 96 exceeds limit
+[log L01176] quote: connection pool exhausted: rejecting request path=/v1/orders
+   record: 14:38:39 ERROR payments-service: connection pool exhausted: rejecting request path=/v1/orders
+[log L01157] quote: connection pool exhausted: rejecting request path=/v1/cart
+   record: 14:37:13 ERROR payments-service: connection pool exhausted: rejecting request path=/v1/cart",- Connection or thread pool exhaustion (runbook RB-07: Connection or thread pool exhaustion),,,
+B-dev-20261206-130353:inc-011,"inventory-service: Partial Service Unreachability. Partial Service Unreachability detected on inventory-service.
+[L01064] 12:10:50 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L01063] 12:10:48 WARN inventory-service: slow query 166ms table=stock
+[L01058] 12:10:00 WARN inventory-service: 5xx ratio 5.3% over 5m window
+[L01056] 12:09:53 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L01054] 12:09:45 ERROR inventory-service: process exited with code 137, restarting (attempt 3)
+[L01038] 12:07:14 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L01036] 12:06:56 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L01022] 12:05:00 WARN inventory-service: 5xx ratio 5.3% over 5m window
+[L01015] 12:03:44 WARN inventory-service: slow query 240ms table=stock
+[L00992] 12:00:00 WARN inventory-service: 5xx ratio 5.3% over 5m window
+[L00979] 11:58:12 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L00969] 11:56:30 WARN inventory-service: reservation retry sku=sku-646
+[L00967] 11:56:16 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L00961] 11:55:15 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L00957] 11:55:00 WARN inventory-service: 5xx ratio 5.2% over 5m window
+[L00956] 11:54:53 ERROR inventory-service: process exited with code 137, restarting (attempt 2)
+[L00934] 11:51:53 ERROR inventory-service: process exited with code 137, restarting (attempt 3)
+[L00922] 11:50:00 WARN inventory-service: 5xx ratio 5.1% over 5m window
+[L00916] 11:49:27 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L00891] 11:45:00 WARN inventory-service: 5xx ratio 5.8% over 5m window",P2,bad_deploy,platform,"[change C017] quote: deploy build-9974: refactor internal cache layer
+   record: 05:43 deploy on inventory-service: deploy build-9974: refactor internal cache layer
+[log L01054] quote: process exited with code 137, restarting (attempt 3)
+   record: 12:09:45 ERROR inventory-service: process exited with code 137, restarting (attempt 3)
+[log L01064] quote: readiness probe failed: connection refused on port 8080
+   record: 12:10:50 ERROR inventory-service: readiness probe failed: connection refused on port 8080","- Roll back a bad service release (runbook RB-01: Roll back a bad service release)
+- Memory, CPU or disk saturation (runbook RB-08: Memory, CPU or disk saturation)",,,
+B-dev-20261206-130353:inc-041,"api-gateway: Service Availability Disruption. Service Availability Disruption detected on api-gateway.
+[L01318] 13:10:53 ERROR api-gateway: request failed with status 502 70ms path=/v1/session
+[L01314] 13:10:36 ERROR api-gateway: request failed with status 502 82ms path=/v1/cart
+[L01313] 13:10:32 ERROR api-gateway: request failed with status 502 31ms path=/v1/orders
+[L01297] 13:09:11 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 96ms
+[L01285] 13:08:01 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 219ms
+[L01279] 13:07:41 ERROR api-gateway: request failed with status 502 147ms path=/v1/profile
+[L01272] 13:07:25 WARN api-gateway: client retry observed client=c385
+[L01268] 13:07:00 WARN api-gateway: 5xx ratio 96.5% over 5m window
+[L01267] 13:06:59 ERROR api-gateway: request failed with status 502 57ms path=/v1/orders
+[L01260] 13:06:18 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 162ms
+[L01255] 13:05:59 ERROR api-gateway: request failed with status 502 150ms path=/v1/products
+[L01247] 13:04:59 ERROR api-gateway: request failed with status 502 120ms path=/v1/cart
+[L01239] 13:04:28 ERROR api-gateway: request failed with status 502 89ms path=/v1/cart
+[L01232] 13:04:10 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 121ms
+[L01222] 13:03:12 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 153ms
+[L01221] 13:03:10 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 220ms
+[L01202] 13:02:07 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 71ms
+[L01199] 13:02:00 WARN api-gateway: 5xx ratio 90.8% over 5m window
+[L01198] 13:01:59 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 11ms
+[L01171] 12:59:29 WARN api-gateway: client retry observed client=c253",P1,expired_credential,payments,"[log L01317] quote: provider authentication failed: credential expired at 2026-12-20 12:50
+   record: 13:10:53 ERROR payments-service: provider authentication failed: credential expired at 2026-12-20 12:50
+[log L01295] quote: payco-gateway returned 401: api key expired
+   record: 13:08:55 ERROR payments-service: payco-gateway returned 401: api key expired
+[runbook RB-14] quote: A caller gets 401 or 403 from a dependency starting at a fixed time and nobody changed the credential.
+   record: Expired API key or service credential
+# Expired API key or service credential
+
+## When to use
+A caller gets 401 or 403 from a dependency starting at a fixed time and nobody changed the credential.
+
+## Symptoms
+- Token expired or invalid credentials responses.
+- Starts at a specific time with no deploy or configuration change.
+- Other callers with other credentials are fine.
+
+## Diagnosis
+1. Check the credential's expiry date against the first failure.
+2. Confirm no one rotated or edited the secret (if someone did, see the revert runbook for configuration changes).
+
+## Mitigation
+1. Rotate or renew the credential and update the secret store.
+2. Restart consumers that cache the credential.
+3. ",- See runbook for expired API key or service credential (runbook RB-14: Expired API key or service credential),,,
+B-dev-20261206-130353:inc-022,"reporting-pipeline: Service Performance Degradation. Service Performance Degradation detected on reporting-pipeline.
+[L01063] 17:01:49 WARN reporting-pipeline: batch b434 finished rows=33784 (7d median 41200)
+[L01035] 16:57:15 WARN reporting-pipeline: field 'region_code' missing in upstream record, using default
+[L01033] 16:56:54 WARN reporting-pipeline: batch b368 finished rows=33784 (7d median 41200)
+[L01002] 16:51:16 WARN reporting-pipeline: field 'region_code' missing in upstream record, using default
+[L00979] 16:47:49 WARN reporting-pipeline: field 'region_code' missing in upstream record, using default
+[L00967] 16:45:51 WARN reporting-pipeline: field 'region_code' missing in upstream record, using default
+[L00956] 16:44:16 WARN reporting-pipeline: batch b306 finished rows=33784 (7d median 41200)
+[L00941] 16:42:02 WARN reporting-pipeline: field 'region_code' missing in upstream record, using default
+[L00899] 16:35:13 WARN reporting-pipeline: field 'region_code' missing in upstream record, using default
+[L00897] 16:35:08 WARN reporting-pipeline: batch b495 finished rows=33784 (7d median 41200)
+[L00896] 16:34:55 WARN reporting-pipeline: batch b264 finished rows=33784 (7d median 41200)
+[L00890] 16:34:01 WARN reporting-pipeline: batch b311 finished rows=33784 (7d median 41200)
+[L00883] 16:33:12 WARN reporting-pipeline: field 'region_code' missing in upstream record, using default",P3,data_issue,data,"[log L01035] quote: field 'region_code' missing in upstream record, using default
+   record: 16:57:15 WARN reporting-pipeline: field 'region_code' missing in upstream record, using default
+[log L01063] quote: batch b434 finished rows=33784 (7d median 41200)
+   record: 17:01:49 WARN reporting-pipeline: batch b434 finished rows=33784 (7d median 41200)",- Silently wrong or missing data in a pipeline (runbook RB-10: Silently wrong or missing data in a pipeline),,,
+C-dev-20261207-014006:inc-016,"auth-service: Service Performance Degradation. Service Performance Degradation detected on auth-service.
+[L01071] 09:43:47 ERROR auth-service: connection pool exhausted: rejecting request path=/v1/cart
+[L01063] 09:42:17 ERROR auth-service: connection pool exhausted: rejecting request path=/v1/cart
+[L01061] 09:42:00 WARN auth-service: 5xx ratio 5.9% over 5m window
+[L01053] 09:40:32 ERROR auth-service: timeout waiting for connection from pool (active=50/50 waiting=142)
+[L01048] 09:40:16 ERROR auth-service: timeout waiting for connection from pool (active=50/50 waiting=142)
+[L01043] 09:39:24 ERROR auth-service: request queue depth 142 exceeds limit
+[L01037] 09:38:48 WARN auth-service: token validation slow 89ms
+[L01027] 09:37:20 ERROR auth-service: connection pool exhausted: rejecting request path=/v1/session
+[L01026] 09:37:00 WARN auth-service: 5xx ratio 7.0% over 5m window
+[L01014] 09:35:09 ERROR auth-service: timeout waiting for connection from pool (active=50/50 waiting=142)
+[L01012] 09:34:56 ERROR auth-service: request queue depth 142 exceeds limit
+[L00995] 09:32:00 WARN auth-service: 5xx ratio 7.1% over 5m window
+[L00971] 09:28:40 ERROR auth-service: timeout waiting for connection from pool (active=50/50 waiting=142)
+[L00966] 09:27:42 ERROR auth-service: connection pool exhausted: rejecting request path=/v1/cart
+[L00961] 09:27:00 WARN auth-service: 5xx ratio 6.2% over 5m window
+[L00940] 09:23:32 ERROR auth-service: request queue depth 142 exceeds limit
+[L00930] 09:22:00 WARN auth-service: 5xx ratio 6.4% over 5m window
+[L00920] 09:20:18 ERROR auth-service: connection pool exhausted: rejecting request path=/v1/cart
+[L00915] 09:19:19 ERROR auth-service: request queue depth 142 exceeds limit
+[L00908] 09:18:38 ERROR auth-service: timeout waiting for connection from pool (active=50/50 waiting=142)",P2,resource_exhaustion,identity,"[log L01071] quote: connection pool exhausted: rejecting request path=/v1/cart
+   record: 09:43:47 ERROR auth-service: connection pool exhausted: rejecting request path=/v1/cart
+[log L01053] quote: timeout waiting for connection from pool (active=50/50 waiting=142)
+   record: 09:40:32 ERROR auth-service: timeout waiting for connection from pool (active=50/50 waiting=142)
+[log L01043] quote: request queue depth 142 exceeds limit
+   record: 09:39:24 ERROR auth-service: request queue depth 142 exceeds limit
+[log L00908] quote: timeout waiting for connection from pool (active=50/50 waiting=142)
+   record: 09:18:38 ERROR auth-service: timeout waiting for connection from pool (active=50/50 waiting=142)
+[log L01005] quote: slow query 179ms table=stock
+   record: 09:33:46 WARN inventory-service: slow query 179ms table=stock",- Follow runbook for connection or thread pool exhaustion to mitigate and identify root cause. (runbook RB-07: Connection or thread pool exhaustion),,,
+B-dev-20261206-130353:inc-035,"checkout-service: Service Availability Disruption. Service Availability Disruption detected on checkout-service.
+[L01166] 08:36:33 ERROR checkout-service: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+[L01159] 08:36:00 ERROR checkout-service: call to auth-service failed: tls: handshake failure
+[L01150] 08:34:41 ERROR checkout-service: call to auth-service failed: 503 154ms
+[L01144] 08:33:38 ERROR checkout-service: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+[L01139] 08:33:24 ERROR checkout-service: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+[L01136] 08:33:00 WARN checkout-service: 5xx ratio 87.2% over 5m window
+[L01133] 08:32:45 WARN checkout-service: cart price cache miss
+[L01121] 08:30:52 ERROR checkout-service: call to auth-service failed: 503 112ms
+[L01107] 08:28:46 ERROR checkout-service: call to auth-service failed: 503 168ms
+[L01098] 08:28:14 ERROR checkout-service: call to auth-service failed: 503 210ms
+[L01095] 08:28:00 WARN checkout-service: 5xx ratio 102.7% over 5m window
+[L01087] 08:27:09 ERROR checkout-service: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+[L01063] 08:23:59 ERROR checkout-service: call to auth-service failed: tls: handshake failure
+[L01058] 08:23:44 ERROR checkout-service: call to auth-service failed: 503 165ms
+[L01052] 08:23:00 WARN checkout-service: 5xx ratio 101.9% over 5m window
+[L01046] 08:22:14 ERROR checkout-service: call to auth-service failed: 503 109ms
+[L01036] 08:21:15 ERROR checkout-service: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+[L01026] 08:20:30 ERROR checkout-service: call to auth-service failed: 503 162ms
+[L01020] 08:19:30 ERROR checkout-service: call to auth-service failed: 503 81ms
+[L01009] 08:18:00 WARN checkout-service: 5xx ratio 92.9% over 5m window",P1,expired_credential,identity,"[log L01166] quote: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+   record: 08:36:33 ERROR checkout-service: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+[log L01144] quote: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+   record: 08:33:38 ERROR checkout-service: tls handshake failure calling auth-service: x509: certificate has expired or is not yet valid
+[runbook RB-13] quote: Connections fail at the TLS handshake and a certificate may have passed its expiry time.
+   record: Expired TLS certificate
+# Expired TLS certificate
+
+## When to use
+Connections fail at the TLS handshake and a certificate may have passed its expiry time.
+
+## Symptoms
+- Certificate has expired or handshake failures.
+- 503s at an edge or gateway while the origin is healthy.
+- Failures start at an exact time with no recent deploy.
+
+## Diagnosis
+1. Compare the certificate's not-after time with the first failure time.
+2. Check the renewal job's logs.
+3. Check whether a renewed certificate was actually loaded by the terminating service.
+
+## Mitigation
+1. Issue or renew the certificate.
+2. Reload or restart every terminating service so it picks up the new certificate.
+3. Add expiry alerting.
+
+## ",- Follow expired TLS certificate remediation steps in RB-13 (runbook RB-13: Expired TLS certificate),,,
+B-dev-20261206-130353:inc-006,"checkout-service: Service Performance Degradation. Service Performance Degradation detected on checkout-service.
+[L01047] 16:11:02 ERROR checkout-service: request failed with status 504 119ms path=/v1/profile
+[L01033] 16:09:00 WARN checkout-service: 5xx ratio 0.6% over 5m window
+[L01027] 16:08:05 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L01021] 16:07:31 ERROR checkout-service: request failed with status 504 92ms path=/v1/session
+[L01009] 16:05:28 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L01000] 16:04:00 WARN checkout-service: 5xx ratio 0.6% over 5m window
+[L00997] 16:03:38 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L00995] 16:03:25 WARN checkout-service: retrying inventory call attempt=2 43ms
+[L00982] 16:01:13 ERROR checkout-service: request failed with status 504 156ms path=/v1/profile
+[L00967] 15:59:00 WARN checkout-service: 5xx ratio 0.7% over 5m window
+[L00959] 15:57:36 ERROR checkout-service: request failed with status 504 111ms path=/v1/orders
+[L00955] 15:57:03 ERROR checkout-service: request failed with status 504 115ms path=/v1/session
+[L00946] 15:56:34 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L00937] 15:54:35 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L00934] 15:54:00 WARN checkout-service: 5xx ratio 0.7% over 5m window
+[L00933] 15:53:58 ERROR checkout-service: request failed with status 504 225ms path=/v1/session
+[L00919] 15:51:56 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[L00916] 15:51:39 WARN checkout-service: retrying inventory call attempt=2 216ms
+[L00902] 15:49:29 ERROR checkout-service: request failed with status 504 185ms path=/v1/session
+[L00899] 15:49:00 WARN checkout-service: 5xx ratio 0.6% over 5m window",P2,config_change,payments,"[change C019] quote: config: set upstream timeout 3000ms -> 300ms
+   record: 15:22 config on checkout-service: config: set upstream timeout 3000ms -> 300ms
+[log L01027] quote: upstream call to inventory-service timed out after 300ms (limit=300ms)
+   record: 16:08:05 ERROR checkout-service: upstream call to inventory-service timed out after 300ms (limit=300ms)
+[log L01036] quote: slow query 101ms table=stock
+   record: 16:09:10 WARN inventory-service: slow query 101ms table=stock","- Revert a configuration or feature-flag change (runbook RB-03: Revert a configuration or feature-flag change)
+- Connection or thread pool exhaustion (runbook RB-07: Connection or thread pool exhaustion)",,,
+C-dev-20261207-014006:inc-025,"reporting-pipeline: Partial Service Unreachability. Partial Service Unreachability detected on reporting-pipeline.
+[L01183] 08:14:00 WARN reporting-pipeline: 5xx ratio 5.7% over 5m window
+[L01172] 08:12:57 ERROR reporting-pipeline: request failed with status 502 66ms path=/v1/cart
+[L01159] 08:11:34 ERROR reporting-pipeline: request failed with status 502 123ms path=/v1/profile
+[L01151] 08:10:53 ERROR reporting-pipeline: request failed with status 502 64ms path=/v1/session
+[L01143] 08:10:21 ERROR reporting-pipeline: call to inventory-service failed: 500 188ms
+[L01130] 08:09:00 WARN reporting-pipeline: 5xx ratio 5.2% over 5m window
+[L01121] 08:08:12 ERROR reporting-pipeline: call to inventory-service failed: 500 176ms
+[L01106] 08:06:48 ERROR reporting-pipeline: request failed with status 502 30ms path=/v1/cart
+[L01094] 08:05:14 ERROR reporting-pipeline: call to inventory-service failed: 500 122ms
+[L01082] 08:04:00 WARN reporting-pipeline: 5xx ratio 5.7% over 5m window
+[L01072] 08:03:22 ERROR reporting-pipeline: call to inventory-service failed: 500 70ms
+[L01065] 08:02:19 ERROR reporting-pipeline: request failed with status 502 63ms path=/v1/profile
+[L01054] 08:01:11 ERROR reporting-pipeline: call to inventory-service failed: 500 63ms
+[L01052] 08:01:04 ERROR reporting-pipeline: request failed with status 502 228ms path=/v1/orders
+[L01049] 08:00:31 ERROR reporting-pipeline: call to inventory-service failed: 500 213ms
+[L01046] 08:00:16 ERROR reporting-pipeline: request failed with status 502 217ms path=/v1/profile
+[L01036] 07:59:38 ERROR reporting-pipeline: call to inventory-service failed: 500 221ms
+[L01029] 07:59:00 WARN reporting-pipeline: 5xx ratio 5.0% over 5m window
+[L01024] 07:58:34 ERROR reporting-pipeline: call to inventory-service failed: 500 93ms
+[L01011] 07:57:24 ERROR reporting-pipeline: call to inventory-service failed: 500 170ms",P2,bad_deploy,platform,"[log L01034] quote: schema version mismatch: expected 41, database at 42
+   record: 07:59:29 ERROR inventory-service: schema version mismatch: expected 41, database at 42
+[log L01189] quote: query failed: column ""total"" of relation ""orders"" does not exist
+   record: 08:14:57 ERROR inventory-service: query failed: column ""total"" of relation ""orders"" does not exist
+[change C019] quote: migration 004: rename column orders.total to orders.total_amount
+   record: 07:39 deploy on inventory-service: migration 004: rename column orders.total to orders.total_amount","- Follow runbook: Schema mismatch after a migration (runbook RB-09: Schema mismatch after a migration)
+- If needed, roll back the bad service release (runbook RB-01: Roll back a bad service release)",,,
+C-dev-20261207-014006:inc-019,"checkout-service: Service Performance Degradation. Service Performance Degradation detected on checkout-service.
+[L01189] 14:39:37 ERROR checkout-service: request failed with status 502 77ms path=/v1/cart
+[L01184] 14:39:04 ERROR checkout-service: request failed with status 502 175ms path=/v1/products
+[L01181] 14:38:54 WARN checkout-service: cart price cache miss
+[L01167] 14:38:00 WARN checkout-service: 5xx ratio 8.1% over 5m window
+[L01140] 14:34:51 ERROR checkout-service: call to payments-service timed out after 88ms
+[L01128] 14:33:52 ERROR checkout-service: request failed with status 502 238ms path=/v1/profile
+[L01126] 14:33:32 WARN checkout-service: cart price cache miss
+[L01122] 14:33:00 WARN checkout-service: 5xx ratio 7.0% over 5m window
+[L01119] 14:32:44 ERROR checkout-service: call to payments-service timed out after 11ms
+[L01100] 14:30:20 ERROR checkout-service: request failed with status 502 141ms path=/v1/orders
+[L01094] 14:29:50 ERROR checkout-service: call to payments-service timed out after 176ms
+[L01085] 14:29:10 ERROR checkout-service: request failed with status 502 40ms path=/v1/profile
+[L01077] 14:28:00 WARN checkout-service: 5xx ratio 8.0% over 5m window
+[L01074] 14:27:57 ERROR checkout-service: call to payments-service timed out after 40ms
+[L01073] 14:27:33 ERROR checkout-service: request failed with status 502 53ms path=/v1/cart
+[L01068] 14:27:09 ERROR checkout-service: request failed with status 502 222ms path=/v1/profile
+[L01053] 14:25:23 ERROR checkout-service: request failed with status 502 31ms path=/v1/session
+[L01049] 14:24:48 ERROR checkout-service: call to payments-service timed out after 45ms
+[L01044] 14:24:35 WARN checkout-service: cart price cache miss
+[L01040] 14:24:07 ERROR checkout-service: call to payments-service timed out after 46ms",P1,dependency_failure,payments,"[log L01140] quote: call to payments-service timed out after 88ms
+   record: 14:34:51 ERROR checkout-service: call to payments-service timed out after 88ms
+[log L01119] quote: call to payments-service timed out after 11ms
+   record: 14:32:44 ERROR checkout-service: call to payments-service timed out after 11ms
+[log L01094] quote: call to payments-service timed out after 176ms
+   record: 14:29:50 ERROR checkout-service: call to payments-service timed out after 176ms
+[log L01189] quote: request failed with status 502 77ms path=/v1/cart
+   record: 14:39:37 ERROR checkout-service: request failed with status 502 77ms path=/v1/cart",- Review RB-12: Packet loss or latency between services for guidance on diagnosing intermittent timeouts or connection resets between healthy endpoints. (runbook RB-12: Packet loss or latency between services),,,
+C-dev-20261207-014006:inc-014,"checkout-service: Partial Service Unreachability. Partial Service Unreachability detected on checkout-service.
+[L01173] 16:22:03 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[L01167] 16:21:19 ERROR checkout-service: inventory-service write rejected: 503 service unavailable
+[L01164] 16:21:04 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[L01162] 16:20:51 ERROR checkout-service: inventory-service write rejected: 503 service unavailable
+[L01159] 16:20:41 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[L01157] 16:20:31 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[L01150] 16:19:42 WARN checkout-service: cart price cache miss
+[L01141] 16:19:00 WARN checkout-service: 5xx ratio 77.8% over 5m window
+[L01096] 16:14:00 WARN checkout-service: 5xx ratio 79.3% over 5m window
+[L01064] 16:10:15 ERROR checkout-service: inventory-service write rejected: 503 service unavailable
+[L01060] 16:09:33 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[L01057] 16:09:28 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[L01052] 16:09:00 WARN checkout-service: 5xx ratio 81.4% over 5m window
+[L01047] 16:08:17 WARN checkout-service: retrying inventory call attempt=2 118ms
+[L01019] 16:04:48 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[L01011] 16:04:00 WARN checkout-service: 5xx ratio 89.8% over 5m window
+[L01002] 16:03:01 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[L00998] 16:02:28 ERROR checkout-service: inventory-service write rejected: 503 service unavailable
+[L00969] 15:59:00 WARN checkout-service: 5xx ratio 85.9% over 5m window
+[L00928] 15:54:00 WARN checkout-service: 5xx ratio 86.8% over 5m window",P1,dependency_failure,platform,"[log L01173] quote: dependency inventory-service unavailable, returning 503
+   record: 16:22:03 ERROR checkout-service: dependency inventory-service unavailable, returning 503
+[log L01059] quote: primary database unreachable, serving reads from replica lag=131ms
+   record: 16:09:29 ERROR inventory-service: primary database unreachable, serving reads from replica lag=131ms
+[log L01049] quote: database write failed: cannot execute INSERT in a read-only transaction
+   record: 16:08:28 ERROR inventory-service: database write failed: cannot execute INSERT in a read-only transaction",- Follow the runbook for database primary unavailable or read-only to restore primary database availability. (runbook RB-06: Database primary unavailable or read-only),,,
+C-dev-20261207-014006:inc-027,"api-gateway: Service Performance Degradation. Service Performance Degradation detected on api-gateway.
+[L01081] 08:24:07 ERROR api-gateway: request failed with status 504 37ms path=/v1/products
+[L01077] 08:23:48 ERROR api-gateway: request failed with status 504 213ms path=/v1/products
+[L01061] 08:21:00 WARN api-gateway: 5xx ratio 44.4% over 5m window
+[L01060] 08:20:48 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service
+[L01052] 08:19:40 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[L01031] 08:16:29 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[L01027] 08:16:00 WARN api-gateway: 5xx ratio 51.8% over 5m window
+[L01014] 08:13:57 ERROR api-gateway: request failed with status 504 16ms path=/v1/session
+[L01006] 08:12:45 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[L01001] 08:12:09 ERROR api-gateway: request failed with status 504 57ms path=/v1/cart
+[L00994] 08:11:00 WARN api-gateway: 5xx ratio 45.5% over 5m window
+[L00985] 08:09:32 ERROR api-gateway: request failed with status 504 137ms path=/v1/products
+[L00977] 08:08:34 ERROR api-gateway: request failed with status 504 112ms path=/v1/profile
+[L00973] 08:08:07 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service
+[L00966] 08:07:03 ERROR api-gateway: request failed with status 504 113ms path=/v1/profile
+[L00965] 08:06:56 ERROR api-gateway: request failed with status 504 77ms path=/v1/session
+[L00964] 08:06:40 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[L00962] 08:06:35 WARN api-gateway: slow upstream response 19ms path=/v1/cart
+[L00957] 08:06:00 WARN api-gateway: 5xx ratio 42.8% over 5m window
+[L00934] 08:02:19 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service",P1,network,networking,"[log L01060] quote: read tcp: connection reset by peer calling checkout-service
+   record: 08:20:48 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service
+[log L01052] quote: request to checkout-service timed out after 3000ms
+   record: 08:19:40 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[log L00890] quote: read tcp: connection reset by peer calling checkout-service
+   record: 07:55:39 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service
+[log L00820] quote: request to checkout-service timed out after 3000ms
+   record: 07:45:22 ERROR api-gateway: request to checkout-service timed out after 3000ms","- Check for packet loss or latency between api-gateway and checkout-service using network diagnostics. (runbook RB-12: Packet loss or latency between services)
+- Review connection or thread pool exhaustion scenarios if network is healthy. (runbook RB-07: Connection or thread pool exhaustion)",,,
+C-dev-20261207-014006:inc-030,"reporting-pipeline: Partial Service Unreachability. Partial Service Unreachability detected on reporting-pipeline.
+[L01177] 13:13:00 WARN reporting-pipeline: 5xx ratio 9.0% over 5m window
+[L01153] 13:10:08 ERROR reporting-pipeline: request failed with status 502 205ms path=/v1/profile
+[L01140] 13:09:04 ERROR reporting-pipeline: request failed with status 503 222ms path=/v1/products
+[L01138] 13:08:36 ERROR reporting-pipeline: request failed with status 503 103ms path=/v1/orders
+[L01131] 13:08:00 WARN reporting-pipeline: 5xx ratio 7.5% over 5m window
+[L01120] 13:06:52 ERROR reporting-pipeline: request failed with status 503 152ms path=/v1/products
+[L01117] 13:06:44 ERROR reporting-pipeline: request failed with status 502 149ms path=/v1/profile
+[L01111] 13:06:00 ERROR reporting-pipeline: request failed with status 503 11ms path=/v1/profile
+[L01088] 13:03:00 WARN reporting-pipeline: 5xx ratio 8.5% over 5m window
+[L01067] 13:00:30 ERROR reporting-pipeline: request failed with status 503 188ms path=/v1/orders
+[L01050] 12:58:50 ERROR reporting-pipeline: request failed with status 503 119ms path=/v1/products
+[L01042] 12:58:00 WARN reporting-pipeline: 5xx ratio 7.7% over 5m window
+[L01019] 12:55:40 ERROR reporting-pipeline: request failed with status 502 121ms path=/v1/cart
+[L01018] 12:55:38 ERROR reporting-pipeline: request failed with status 502 102ms path=/v1/products
+[L01014] 12:55:15 ERROR reporting-pipeline: request failed with status 502 119ms path=/v1/products
+[L01000] 12:53:43 ERROR reporting-pipeline: request failed with status 502 74ms path=/v1/orders
+[L00994] 12:53:13 ERROR reporting-pipeline: request failed with status 503 29ms path=/v1/orders
+[L00993] 12:53:07 ERROR reporting-pipeline: request failed with status 502 100ms path=/v1/cart
+[L00992] 12:53:00 WARN reporting-pipeline: 5xx ratio 8.1% over 5m window
+[L00986] 12:52:09 ERROR reporting-pipeline: request failed with status 502 23ms path=/v1/session",P2,network,networking,"[log L00891] quote: could not resolve host auth-service.internal: temporary failure in name resolution
+   record: 12:40:55 ERROR checkout-service: could not resolve host auth-service.internal: temporary failure in name resolution
+[log L01046] quote: dial tcp: lookup auth-service.internal: no such host
+   record: 12:58:21 ERROR checkout-service: dial tcp: lookup auth-service.internal: no such host
+[log L01164] quote: could not resolve host auth-service.internal: temporary failure in name resolution
+   record: 13:11:40 ERROR checkout-service: could not resolve host auth-service.internal: temporary failure in name resolution
+[log L01189] quote: request failed with status 503 236ms path=/v1/session
+   record: 13:14:09 ERROR checkout-service: request failed with status 503 236ms path=/v1/session
+[log L01165] quote: request failed with status 503 8ms path=/v1/products
+   record: 13:11:47 ERROR checkout-service: request failed with status 503 8ms path=/v1/products
+[log L01177] quote: 5xx ratio 9.0% over 5m window
+   record: 13:13:00 WARN reporting-pipeline: 5xx ratio 9.0% over 5m window
+[log L01153] quote: request failed with status 502 205ms path=/v1/profile
+   record: 13:10:08 ERROR reporting-pipeline: request failed with status 502 205ms path=/v1/profile",- Follow DNS resolution failures runbook for internal services. (runbook RB-11: DNS resolution failures),,,
+B-dev-20261206-130353:inc-047,"api-gateway: Partial Service Unreachability. Partial Service Unreachability detected on api-gateway.
+[L01292] 15:50:07 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 186ms
+[L01290] 15:50:00 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 227ms
+[L01288] 15:49:44 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 60ms
+[L01270] 15:48:00 WARN api-gateway: 5xx ratio 40.7% over 5m window
+[L01240] 15:45:24 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 64ms
+[L01235] 15:44:56 ERROR api-gateway: request failed with status 502 177ms path=/v1/products
+[L01220] 15:43:39 ERROR api-gateway: request failed with status 502 69ms path=/v1/profile
+[L01216] 15:43:00 WARN api-gateway: 5xx ratio 45.1% over 5m window
+[L01200] 15:42:05 ERROR api-gateway: request failed with status 502 76ms path=/v1/orders
+[L01195] 15:41:31 WARN api-gateway: client retry observed client=c193
+[L01180] 15:39:30 ERROR api-gateway: request failed with status 502 151ms path=/v1/session
+[L01164] 15:38:26 ERROR api-gateway: request failed with status 502 178ms path=/v1/profile
+[L01161] 15:38:00 WARN api-gateway: 5xx ratio 43.6% over 5m window
+[L01160] 15:37:56 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 35ms
+[L01145] 15:36:45 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 48ms
+[L01142] 15:36:36 ERROR api-gateway: request failed with status 502 10ms path=/v1/session
+[L01116] 15:34:25 ERROR api-gateway: call to checkout-service failed: 502 bad gateway 236ms
+[L01110] 15:33:39 ERROR api-gateway: request failed with status 502 165ms path=/v1/session
+[L01106] 15:33:00 WARN api-gateway: 5xx ratio 47.0% over 5m window
+[L01100] 15:32:46 ERROR api-gateway: request failed with status 502 30ms path=/v1/orders",P2,bad_deploy,platform,"[log L01256] quote: unhandled exception in POST /v1/orders version=build-9084: IllegalStateException in SessionStore.load
+   record: 15:46:55 ERROR inventory-service: unhandled exception in POST /v1/orders version=build-9084: IllegalStateException in SessionStore.load
+[change C020] quote: deploy build-9084: canary rollout to 25% of instances, session store update
+   record: 15:07 deploy on inventory-service: deploy build-9084: canary rollout to 25% of instances, session store update","- Roll back a bad service release (runbook RB-01: Roll back a bad service release)
+- Internal dependency unhealthy: degrade or fail over (runbook RB-05: Internal dependency unhealthy: degrade or fail over)",,,
+B-dev-20261206-130353:inc-027,"api-gateway: Service Performance Degradation. Service Performance Degradation detected on api-gateway.
+[L01081] 08:24:07 ERROR api-gateway: request failed with status 504 37ms path=/v1/products
+[L01077] 08:23:48 ERROR api-gateway: request failed with status 504 213ms path=/v1/products
+[L01061] 08:21:00 WARN api-gateway: 5xx ratio 44.4% over 5m window
+[L01060] 08:20:48 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service
+[L01052] 08:19:40 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[L01031] 08:16:29 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[L01027] 08:16:00 WARN api-gateway: 5xx ratio 51.8% over 5m window
+[L01014] 08:13:57 ERROR api-gateway: request failed with status 504 16ms path=/v1/session
+[L01006] 08:12:45 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[L01001] 08:12:09 ERROR api-gateway: request failed with status 504 57ms path=/v1/cart
+[L00994] 08:11:00 WARN api-gateway: 5xx ratio 45.5% over 5m window
+[L00985] 08:09:32 ERROR api-gateway: request failed with status 504 137ms path=/v1/products
+[L00977] 08:08:34 ERROR api-gateway: request failed with status 504 112ms path=/v1/profile
+[L00973] 08:08:07 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service
+[L00966] 08:07:03 ERROR api-gateway: request failed with status 504 113ms path=/v1/profile
+[L00965] 08:06:56 ERROR api-gateway: request failed with status 504 77ms path=/v1/session
+[L00964] 08:06:40 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[L00962] 08:06:35 WARN api-gateway: slow upstream response 19ms path=/v1/cart
+[L00957] 08:06:00 WARN api-gateway: 5xx ratio 42.8% over 5m window
+[L00934] 08:02:19 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service",P1,dependency_failure,platform,"[log L01060] quote: read tcp: connection reset by peer calling checkout-service
+   record: 08:20:48 ERROR api-gateway: read tcp: connection reset by peer calling checkout-service
+[log L01052] quote: request to checkout-service timed out after 3000ms
+   record: 08:19:40 ERROR api-gateway: request to checkout-service timed out after 3000ms
+[log L01089] quote: retrying inventory call attempt=2 89ms
+   record: 08:25:28 WARN checkout-service: retrying inventory call attempt=2 89ms
+[log L01075] quote: slow query 231ms table=stock
+   record: 08:23:22 WARN inventory-service: slow query 231ms table=stock",- Check inventory-service health and database performance for slow queries or resource issues. (runbook RB-01: Roll back a bad service release),,,
+C-dev-20261207-014006:inc-011,"inventory-service: Partial Service Unreachability. Partial Service Unreachability detected on inventory-service.
+[L01064] 12:10:50 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L01063] 12:10:48 WARN inventory-service: slow query 166ms table=stock
+[L01058] 12:10:00 WARN inventory-service: 5xx ratio 5.3% over 5m window
+[L01056] 12:09:53 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L01054] 12:09:45 ERROR inventory-service: process exited with code 137, restarting (attempt 3)
+[L01038] 12:07:14 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L01036] 12:06:56 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L01022] 12:05:00 WARN inventory-service: 5xx ratio 5.3% over 5m window
+[L01015] 12:03:44 WARN inventory-service: slow query 240ms table=stock
+[L00992] 12:00:00 WARN inventory-service: 5xx ratio 5.3% over 5m window
+[L00979] 11:58:12 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L00969] 11:56:30 WARN inventory-service: reservation retry sku=sku-646
+[L00967] 11:56:16 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L00961] 11:55:15 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L00957] 11:55:00 WARN inventory-service: 5xx ratio 5.2% over 5m window
+[L00956] 11:54:53 ERROR inventory-service: process exited with code 137, restarting (attempt 2)
+[L00934] 11:51:53 ERROR inventory-service: process exited with code 137, restarting (attempt 3)
+[L00922] 11:50:00 WARN inventory-service: 5xx ratio 5.1% over 5m window
+[L00916] 11:49:27 ERROR inventory-service: readiness probe failed: connection refused on port 8080
+[L00891] 11:45:00 WARN inventory-service: 5xx ratio 5.8% over 5m window",P2,resource_exhaustion,platform,"[log L01054] quote: process exited with code 137, restarting (attempt 3)
+   record: 12:09:45 ERROR inventory-service: process exited with code 137, restarting (attempt 3)
+[log L00956] quote: process exited with code 137, restarting (attempt 2)
+   record: 11:54:53 ERROR inventory-service: process exited with code 137, restarting (attempt 2)
+[log L00934] quote: process exited with code 137, restarting (attempt 3)
+   record: 11:51:53 ERROR inventory-service: process exited with code 137, restarting (attempt 3)
+[log L01064] quote: readiness probe failed: connection refused on port 8080
+   record: 12:10:50 ERROR inventory-service: readiness probe failed: connection refused on port 8080","- Check for memory, CPU, or disk saturation on inventory-service and adjust resource limits or investigate memory leaks. (runbook RB-08: Memory, CPU or disk saturation)",,,
+B-dev-20261206-130353:inc-009,"api-gateway: Service Performance Degradation. Service Performance Degradation detected on api-gateway.
+[L01207] 16:51:05 WARN api-gateway: client retry observed client=c845
+[L01197] 16:49:49 ERROR api-gateway: request failed with status 502 100ms path=/v1/profile
+[L01189] 16:48:59 ERROR api-gateway: call to checkout-service failed: 504 gateway timeout 99ms
+[L01188] 16:48:58 WARN api-gateway: slow upstream response 8ms path=/v1/orders
+[L01176] 16:47:00 WARN api-gateway: 5xx ratio 24.7% over 5m window
+[L01173] 16:46:36 WARN api-gateway: slow upstream response 93ms path=/v1/products
+[L01162] 16:45:07 ERROR api-gateway: call to checkout-service failed: 504 gateway timeout 109ms
+[L01159] 16:44:28 ERROR api-gateway: request failed with status 502 234ms path=/v1/profile
+[L01135] 16:42:00 WARN api-gateway: 5xx ratio 26.3% over 5m window
+[L01102] 16:38:34 WARN api-gateway: client retry observed client=c880
+[L01097] 16:38:21 ERROR api-gateway: call to checkout-service failed: 504 gateway timeout 196ms
+[L01085] 16:37:00 WARN api-gateway: 5xx ratio 25.0% over 5m window
+[L01077] 16:36:13 ERROR api-gateway: request failed with status 502 127ms path=/v1/cart
+[L01075] 16:36:03 ERROR api-gateway: call to checkout-service failed: 504 gateway timeout 137ms
+[L01065] 16:35:10 ERROR api-gateway: request failed with status 502 56ms path=/v1/session
+[L01060] 16:34:37 ERROR api-gateway: call to checkout-service failed: 504 gateway timeout 109ms
+[L01040] 16:32:00 WARN api-gateway: 5xx ratio 26.7% over 5m window
+[L01033] 16:31:22 ERROR api-gateway: call to checkout-service failed: 504 gateway timeout 194ms
+[L01029] 16:31:10 ERROR api-gateway: call to checkout-service failed: 504 gateway timeout 78ms
+[L01018] 16:29:29 ERROR api-gateway: request failed with status 502 97ms path=/v1/cart",P1,config_change,payments,"[change C019] quote: config: set upstream timeout 3000ms -> 300ms
+   record: 16:01 config on checkout-service: config: set upstream timeout 3000ms -> 300ms
+[log L01160] quote: upstream call to payments-service timed out after 300ms (limit=300ms)
+   record: 16:44:41 ERROR checkout-service: upstream call to payments-service timed out after 300ms (limit=300ms)
+[log L01118] quote: upstream call to payments-service timed out after 300ms (limit=300ms)
+   record: 16:40:52 ERROR checkout-service: upstream call to payments-service timed out after 300ms (limit=300ms)
+[log L01108] quote: request failed with status 504 121ms path=/v1/cart
+   record: 16:39:28 ERROR checkout-service: request failed with status 504 121ms path=/v1/cart",- Revert a configuration or feature-flag change (runbook RB-03: Revert a configuration or feature-flag change),,,
+C-dev-20261207-014006:inc-040,"checkout-service: Partial Service Unreachability. Partial Service Unreachability detected on checkout-service.
+[L01194] 11:10:00 WARN checkout-service: 5xx ratio 3.1% over 5m window
+[L01169] 11:07:13 ERROR checkout-service: request failed with status 502 64ms path=/v1/session
+[L01166] 11:07:00 ERROR checkout-service: call to payments-service failed: 502 bad gateway 55ms
+[L01164] 11:06:49 ERROR checkout-service: request failed with status 502 175ms path=/v1/session
+[L01159] 11:06:32 ERROR checkout-service: call to payments-service failed: 502 bad gateway 98ms
+[L01142] 11:05:00 WARN checkout-service: 5xx ratio 2.9% over 5m window
+[L01139] 11:04:48 ERROR checkout-service: payment authorisation failed: payments-service returned 502
+[L01124] 11:03:25 WARN checkout-service: cart price cache miss
+[L01120] 11:02:36 ERROR checkout-service: request failed with status 502 150ms path=/v1/cart
+[L01117] 11:02:22 ERROR checkout-service: request failed with status 502 11ms path=/v1/orders
+[L01112] 11:01:57 ERROR checkout-service: payment authorisation failed: payments-service returned 502
+[L01099] 11:00:28 ERROR checkout-service: request failed with status 502 149ms path=/v1/orders
+[L01095] 11:00:00 WARN checkout-service: 5xx ratio 3.1% over 5m window
+[L01085] 10:59:04 ERROR checkout-service: request failed with status 502 107ms path=/v1/products
+[L01070] 10:57:43 ERROR checkout-service: request failed with status 502 184ms path=/v1/cart
+[L01068] 10:57:30 ERROR checkout-service: request failed with status 502 235ms path=/v1/session
+[L01067] 10:57:20 WARN checkout-service: cart price cache miss
+[L01062] 10:57:01 ERROR checkout-service: call to payments-service failed: 502 bad gateway 100ms
+[L01060] 10:56:47 ERROR checkout-service: call to payments-service failed: 502 bad gateway 102ms
+[L01058] 10:56:43 ERROR checkout-service: request failed with status 502 236ms path=/v1/profile",P2,third_party_outage,payments,"[log L01010] quote: circuit breaker open for payco-gateway
+   record: 10:52:12 ERROR payments-service: circuit breaker open for payco-gateway
+[log L01075] quote: payco-gateway returned 503 service unavailable
+   record: 10:58:21 ERROR payments-service: payco-gateway returned 503 service unavailable
+[log L01139] quote: payment authorisation failed: payments-service returned 502
+   record: 11:04:48 ERROR checkout-service: payment authorisation failed: payments-service returned 502
+[log L01166] quote: call to payments-service failed: 502 bad gateway 55ms
+   record: 11:07:00 ERROR checkout-service: call to payments-service failed: 502 bad gateway 55ms","- Follow the 'Payment provider outage' runbook for payco-gateway issues. (runbook RB-15: Payment provider outage)
+- Review 'Third-party degradation: retries and circuit breaker' for mitigation steps. (runbook RB-16: Third-party degradation: retries and circuit breaker)",,,

@@ -50,6 +50,13 @@ status, report, latency), `<case>.r<k>.jsonl` (trace), `scorecard.json`, `scorec
 - **random** must sit near the floor.
 - crash, invalid report and timeout are recorded and counted wrong; held-out requires `--final`.
 
+## Error analysis
+```bash
+uv run python -m triage.harness.errors --run <run_id>      # writes runs/<run_id>/errors.md
+```
+Reads a finished run (no API calls) and prints a per-case table (true versus predicted cause, owner,
+severity, runbooks, confidence, number of citations), confusion matrices for cause, owner and
+severity, and the most common wrong causes.
+
 ## Not yet built
-Paired comparison between two runs, a "worst cases" list for error analysis, and LLM-judge
-metrics. They come after a real architecture has run.
+Paired comparison between two runs and LLM-judge metrics.
