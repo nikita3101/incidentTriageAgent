@@ -58,3 +58,20 @@ Reading it: easy cases are solvable from one look by design. On medium and hard 
 at 23% combined cause accuracy (chance is 12.5%). The constant guess "P2" already scores 90% on
 "severity within one level", so that metric cannot separate architectures on its own; report exact
 match next to it.
+
+## Changelog
+
+### v1.1 (after the first run of architecture A on dev)
+Disagreement between A and the labels exposed three defects. Labels, splits, variants, case ids
+and log counts are unchanged (checked case by case); only message text and numbers moved, and the
+dumb-baseline table above is unchanged.
+- `dependency_failure/crashloop` logged "process exited with code 137", the conventional OOM-kill
+  signature, so a careful reader would answer `resource_exhaustion`. It now logs exit code 1.
+- `bad_deploy/regression` used `KeyError 'currency'`, which reads as missing data. It now uses
+  `ArithmeticException: division by zero in PriceCalculator.apply`.
+- "5xx ratio" lines could print values above 100% (jitter was not capped). They are now capped.
+- The severity rubric now states its thresholds explicitly (see `label-guide.md`). The generator
+  always used them; v1.0 wording left 50 to 70% undefined.
+
+Results recorded before this change (A on dev: cause 30%, owner 75%, severity exact 35%) are v1.0
+results and are not comparable with later runs.

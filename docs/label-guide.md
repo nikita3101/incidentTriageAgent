@@ -38,17 +38,21 @@ raised the alert. For a third-party outage, the owner is the team owning the int
 (payments for `payco-gateway`, identity for `smsflow`). `payments` owns two services on purpose.
 Network incidents (healthy endpoints that cannot reach each other) are owned by `networking` and have no root-cause service.
 
-## Severity rubric (starting values; tune after baseline A)
+## Severity rubric (v1.1: thresholds made explicit)
+
+For services with criticality `core` or `supporting`, severity follows the share of customer
+requests failing (the "5xx ratio" lines and the error-rate alert):
 
 | Level | Meaning |
 |---|---|
-| P1 | Complete or near-complete outage of a core customer flow, data loss, or security exposure |
-| P2 | Major degradation or partial outage of a core flow (roughly 10 to 50% of requests failing or severe latency), limited workaround |
-| P3 | Limited degradation: small share of users, a supporting service, or a workaround exists |
-| P4 | Minor, internal-only, or no customer impact |
+| P1 | 70% or more failing on a core flow (complete or near-complete outage), data loss, or security exposure |
+| P2 | 10% to under 70% failing, or severe latency, on a core flow; wrong data reaching finance reporting |
+| P3 | 2% to under 10% failing, a supporting service, or a workaround exists |
+| P4 | under 2% failing, internal-only, or no customer impact |
 
-Modifiers: services with criticality `internal` cap at P3 unless wrong data is reaching customers
-or finance reporting (then P2). Criticality comes from `get_service_dependencies`.
+Internal pipelines (criticality `internal`) are at most P3, unless wrong data reaches customers or
+finance reporting (P2). For them: P3 when output deviates 20% or more from the 7-day median, P4 below that.
+v1.0 said "roughly 10 to 50%" for P2 and left 50 to 70% undefined; the generator always used these cutoffs.
 
 ## Milestones (used from Step 2)
 Each golden case lists the facts an agent must establish (e.g. "saw 401s from auth-service",

@@ -64,7 +64,7 @@ V: dict[CauseCategory, list[dict[str, Any]]] = {
             roots=["checkout-service", "inventory-service", "payments-service", "auth-service"],
             explicit=[
                 "unhandled exception in {handler}: NullPointerException at OrderMapper.map(line 88)",
-                "unhandled exception in {handler}: KeyError 'currency' in PriceCalculator.apply",
+                "unhandled exception in {handler}: ArithmeticException: division by zero in PriceCalculator.apply",
                 "request failed: TypeError: cannot read property 'id' of undefined in Reservation.reserve",
             ],
             caller=[
@@ -161,7 +161,7 @@ V: dict[CauseCategory, list[dict[str, Any]]] = {
             name="crashloop",
             roots=["inventory-service", "auth-service"],
             explicit=[
-                "process exited with code 137, restarting (attempt {n})",
+                "process exited with code 1, restarting (attempt {n})",
                 "readiness probe failed: connection refused on port 8080",
             ],
             caller=[
@@ -627,7 +627,7 @@ def build(ctx: Ctx, cause: CauseCategory, vi: int) -> Built:
     if not internal:
         t = ctx.onset + timedelta(minutes=5)
         while t < now:
-            pct = round(max(0.3, impact * rng.uniform(0.9, 1.1)), 1)
+            pct = round(min(100.0, max(0.3, impact * rng.uniform(0.9, 1.1))), 1)
             logs.append(LogLine(ts=t, service=alert_service, level="WARN",
                                 message=f"5xx ratio {pct}% over 5m window"))  # fmt: skip
             t += timedelta(minutes=5)

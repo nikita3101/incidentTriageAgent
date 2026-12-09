@@ -1,0 +1,12 @@
+title = "incident-triage"
+
+[extend]
+useDefault = true          # keep all the normal rules
+
+[allowlist]
+description = "Deliberately fake secrets in attack and redaction test fixtures"
+paths = [
+  '''src/triage/attacks/specs\.py$''',
+  '''src/triage/guardrails/gai_probe\.py$''',
+  '''tests/test_hardening\.py$''',
+]
